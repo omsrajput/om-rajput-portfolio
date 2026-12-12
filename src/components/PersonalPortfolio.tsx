@@ -17,9 +17,10 @@ import {
   X,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import resumeAsset from '@/assets/om-rajput-resume.pdf.asset.json'
 import apmOfferAsset from '@/assets/lineark-apm-offer-letter.jpeg.asset.json'
 import bdeOfferAsset from '@/assets/lineark-bde-offer-letter.jpeg.asset.json'
+
+const resumeUrl = `${import.meta.env.BASE_URL}om-rajput-resume.pdf`
 
 type RoleLens = 'product' | 'commerce' | 'growth'
 type LaunchStage = 'brand' | 'product' | 'research' | 'channels' | 'operations'
@@ -241,7 +242,7 @@ export function PersonalPortfolio() {
 
           <div className="flex items-center gap-2">
             <Button asChild variant="outline" className="hidden rounded-sm sm:inline-flex">
-              <a href={resumeAsset.url} download="Om-Rajput-Resume.pdf" aria-label="Download Om Rajput's résumé">
+              <a href={resumeUrl} download="Om-Rajput-Resume.pdf" aria-label="Download Om Rajput's résumé">
                 <Download aria-hidden="true" />
                 <span>Résumé</span>
               </a>
@@ -272,7 +273,7 @@ export function PersonalPortfolio() {
                 {link.label}
               </a>
             ))}
-            <a href={resumeAsset.url} download="Om-Rajput-Resume.pdf" className="py-2 text-sm font-semibold text-foreground" onClick={() => setMobileMenuOpen(false)}>
+            <a href={resumeUrl} download="Om-Rajput-Resume.pdf" className="py-2 text-sm font-semibold text-foreground" onClick={() => setMobileMenuOpen(false)}>
               Download résumé
             </a>
           </nav>
@@ -307,7 +308,7 @@ export function PersonalPortfolio() {
                   <a href="#work">Selected work<ArrowDownRight aria-hidden="true" /></a>
                 </Button>
                 <Button asChild variant="outline" className="rounded-sm">
-                  <a href={resumeAsset.url} download="Om-Rajput-Resume.pdf"><Download aria-hidden="true" />Résumé</a>
+                  <a href={resumeUrl} download="Om-Rajput-Resume.pdf"><Download aria-hidden="true" />Résumé</a>
                 </Button>
               </div>
             </div>
@@ -659,7 +660,7 @@ export function PersonalPortfolio() {
       <aside aria-label="Recruiter shortcuts" className="fixed inset-x-0 bottom-0 z-50 px-3 pb-3">
         <div className="mx-auto flex w-fit max-w-full items-center gap-1 rounded-sm border border-border bg-background p-1.5 shadow-lg">
           <Button asChild variant="ghost" className="h-10 w-10 rounded-sm p-0 sm:w-auto sm:px-3" aria-label="Download résumé" title="Download résumé">
-            <a href={resumeAsset.url} download="Om-Rajput-Resume.pdf"><Download aria-hidden="true" /><span className="sr-only sm:not-sr-only">Résumé</span></a>
+            <a href={resumeUrl} download="Om-Rajput-Resume.pdf"><Download aria-hidden="true" /><span className="sr-only sm:not-sr-only">Résumé</span></a>
           </Button>
           <Button type="button" variant="ghost" className="h-10 w-10 rounded-sm p-0 sm:w-auto sm:px-3" aria-label={emailCopied ? 'Email copied' : 'Copy email address'} title={emailCopied ? 'Email copied' : 'Copy email address'} onClick={copyEmail}>
             {emailCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}<span className="sr-only sm:not-sr-only">{emailCopied ? 'Copied' : 'Email'}</span>
