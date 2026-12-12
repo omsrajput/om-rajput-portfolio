@@ -17,10 +17,9 @@ import {
   X,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import apmOfferAsset from '@/assets/lineark-apm-offer-letter.jpeg.asset.json'
-import bdeOfferAsset from '@/assets/lineark-bde-offer-letter.jpeg.asset.json'
-
 const resumeUrl = `${import.meta.env.BASE_URL}om-rajput-resume.pdf`
+const apmOfferUrl = `${import.meta.env.BASE_URL}lineark-apm-offer-letter.jpeg`
+const bdeOfferUrl = `${import.meta.env.BASE_URL}lineark-bde-offer-letter.jpeg`
 
 type RoleLens = 'product' | 'commerce' | 'growth'
 type LaunchStage = 'brand' | 'product' | 'research' | 'channels' | 'operations'
@@ -120,14 +119,14 @@ const offerLetters = [
     id: 'apm',
     title: 'Associate Product Manager (Intern)',
     term: 'January 6 – July 6, 2026',
-    image: apmOfferAsset.url,
+    image: apmOfferUrl,
     alt: 'Lineark Global internship offer letter for Associate Product Manager Intern, addressed to Om Rajput',
   },
   {
     id: 'bde',
     title: 'Business Development Executive (Intern)',
     term: 'January 6 – July 6, 2026',
-    image: bdeOfferAsset.url,
+    image: bdeOfferUrl,
     alt: 'Lineark Global internship offer letter for Business Development Executive Intern, addressed to Om Rajput',
   },
 ]
