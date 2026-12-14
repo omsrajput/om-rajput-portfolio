@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import {
   ArrowLeft,
   ArrowRight,
@@ -22,6 +23,7 @@ const apmOfferUrl = `${import.meta.env.BASE_URL}lineark-apm-offer-letter.jpeg`
 const bdeOfferUrl = `${import.meta.env.BASE_URL}lineark-bde-offer-letter.jpeg`
 
 type ViewMode = 'home' | 'cv'
+type NavSection = 'work' | 'experience' | 'cv' | 'documents' | 'contact'
 type CaseStudyId = 'rozka' | 'vibedev'
 type LaunchStage = 'brand' | 'product' | 'research' | 'channels' | 'operations'
 type RoadmapStage = 'now' | 'next' | 'later'
@@ -224,6 +226,24 @@ const toolsLine =
 
 const languagesLine = 'English'
 
+const toolCategories = [
+  {
+    index: '01',
+    title: 'B2B & CRM',
+    tools: ['Apollo.io', 'Volza', 'Zoho CRM', 'Zoho Bigin', 'Microsoft Teams', 'Buffer', 'Notion'],
+  },
+  {
+    index: '02',
+    title: 'E-commerce & Ops',
+    tools: ['Amazon Seller Central', 'Flipkart Seller Hub', 'Blinkit Seller Portal', 'Odoo Inventory', 'Canva'],
+  },
+  {
+    index: '03',
+    title: 'AI & Analytics',
+    tools: ['ChatGPT', 'Claude', 'Gemini', 'Cursor', 'GitHub Copilot', 'Higgsfield', 'Excel', 'Google Workspace', 'Tableau'],
+  },
+]
+
 function getGandhinagarTime(): string {
   try {
     return new Intl.DateTimeFormat('en-GB', {
@@ -355,6 +375,7 @@ function CvSheetContent({ compact = false }: { compact?: boolean }) {
 
 export function PersonalPortfolio() {
   const [view, setView] = useState<ViewMode>('home')
+  const [activeSection, setActiveSection] = useState<NavSection | null>(null)
   const [isDark, setIsDark] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false
     return window.localStorage.getItem('present-theme') === 'dark'
@@ -372,6 +393,16 @@ export function PersonalPortfolio() {
   const [msgEmail, setMsgEmail] = useState('')
   const [msgCompany, setMsgCompany] = useState('')
   const [msgBody, setMsgBody] = useState('')
+
+  const prefersReducedMotion = useReducedMotion()
+  const sheetSectionRef = useRef<HTMLElement>(null)
+  const { scrollYProgress: sheetProgress } = useScroll({
+    target: sheetSectionRef,
+    offset: ['start end', 'center center'],
+  })
+  const sheetScale = useTransform(sheetProgress, [0, 1], [0.93, 1])
+  const sheetY = useTransform(sheetProgress, [0, 1], [28, 0])
+  const cropScale = useTransform(sheetProgress, [0, 1], [1.04, 1])
 
   const activeCase = useMemo(
     () => caseNotes.find((note) => note.id === activeCaseId) ?? null,
@@ -393,6 +424,51 @@ export function PersonalPortfolio() {
     }, 30000)
     return () => window.clearInterval(timer)
   }, [])
+
+  useEffect(() => {
+    if (view !== 'home') {
+      setActiveSection('cv')
+      return
+    }
+
+    const sectionMapping: Array<[string, NavSection]> = [
+      ['cv-preview', 'cv'],
+      ['work', 'work'],
+      ['experience', 'experience'],
+      ['education', 'experience'],
+      ['documents', 'documents'],
+      ['skills', 'contact'],
+      ['contact', 'contact'],
+    ]
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
+        if (visible.length > 0) {
+          const match = sectionMapping.find(([id]) => id === visible[0].target.id)
+          if (match) setActiveSection(match[1])
+        }
+      },
+      { rootMargin: '-25% 0px -55% 0px', threshold: [0.05, 0.25, 0.5] }
+    )
+
+    for (const [id] of sectionMapping) {
+      const el = document.getElementById(id)
+      if (el) observer.observe(el)
+    }
+
+    const handleTopReset = () => {
+      if (window.scrollY < 180) setActiveSection(null)
+    }
+    window.addEventListener('scroll', handleTopReset, { passive: true })
+
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', handleTopReset)
+    }
+  }, [view])
 
   useEffect(() => {
     const hasOverlay = Boolean(activeCase || activeOffer || messageOpen || privacyOpen)
@@ -473,43 +549,29 @@ export function PersonalPortfolio() {
           </button>
 
           <nav aria-label="Main navigation" className="hidden items-center gap-7 md:flex">
-            <button
-              type="button"
-              onClick={() => navigateHomeSection('work')}
-              className="text-sm text-secondary-ink transition-colors hover:text-foreground"
-            >
-              Work
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateHomeSection('experience')}
-              className="text-sm text-secondary-ink transition-colors hover:text-foreground"
-            >
-              Experience
-            </button>
-            <button
-              type="button"
-              onClick={openCvView}
-              className={`text-sm transition-colors hover:text-foreground ${
-                view === 'cv' ? 'font-semibold text-foreground underline underline-offset-4' : 'text-secondary-ink'
-              }`}
-            >
-              CV
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateHomeSection('documents')}
-              className="text-sm text-secondary-ink transition-colors hover:text-foreground"
-            >
-              Proof
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateHomeSection('contact')}
-              className="text-sm text-secondary-ink transition-colors hover:text-foreground"
-            >
-              Contact
-            </button>
+            {[
+              { id: 'work' as const, label: 'Work', action: () => navigateHomeSection('work') },
+              { id: 'experience' as const, label: 'Experience', action: () => navigateHomeSection('experience') },
+              { id: 'cv' as const, label: 'CV', action: openCvView },
+              { id: 'documents' as const, label: 'Proof', action: () => navigateHomeSection('documents') },
+              { id: 'contact' as const, label: 'Contact', action: () => navigateHomeSection('contact') },
+            ].map((item) => {
+              const isActive = view === 'cv' ? item.id === 'cv' : activeSection === item.id
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={item.action}
+                  className={`text-sm transition-colors hover:text-foreground ${
+                    isActive
+                      ? 'font-semibold text-foreground underline underline-offset-4'
+                      : 'text-secondary-ink'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              )
+            })}
           </nav>
 
           <div className="flex items-center gap-2.5">
@@ -690,8 +752,8 @@ export function PersonalPortfolio() {
             </div>
           </section>
 
-          {/* The Sheet Section (signature Present A4 CV stage with crop marks) */}
-          <section className="border-b border-border py-16 md:py-24">
+          {/* The Sheet Section (signature Present A4 CV stage with scroll-linked crop marks) */}
+          <section id="cv-preview" ref={sheetSectionRef} className="border-b border-border py-16 md:py-24">
             <div className="mx-auto grid max-w-[1280px] items-center gap-12 px-5 sm:px-8 lg:grid-cols-[320px_1fr] lg:px-12">
               <div>
                 <p className="font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground">CV</p>
@@ -714,7 +776,8 @@ export function PersonalPortfolio() {
               </div>
 
               <div className="flex justify-center">
-                <div
+                <motion.div
+                  style={prefersReducedMotion ? undefined : { scale: sheetScale, y: sheetY }}
                   onClick={openCvView}
                   role="button"
                   tabIndex={0}
@@ -722,18 +785,23 @@ export function PersonalPortfolio() {
                     if (e.key === 'Enter' || e.key === ' ') openCvView()
                   }}
                   aria-label="Open full CV sheet"
-                  className="group relative w-full max-w-[540px] cursor-pointer p-5 transition-transform duration-300 hover:-translate-y-1 sm:p-8"
+                  className="group relative w-full max-w-[540px] cursor-pointer p-5 sm:p-8"
                 >
                   {/* Architectural crop marks */}
-                  <span className="pointer-events-none absolute left-0 top-0 h-5 w-5 border-l border-t border-muted-foreground/60" />
-                  <span className="pointer-events-none absolute right-0 top-0 h-5 w-5 border-r border-t border-muted-foreground/60" />
-                  <span className="pointer-events-none absolute bottom-0 left-0 h-5 w-5 border-b border-l border-muted-foreground/60" />
-                  <span className="pointer-events-none absolute bottom-0 right-0 h-5 w-5 border-b border-r border-muted-foreground/60" />
+                  <motion.div
+                    style={prefersReducedMotion ? undefined : { scale: cropScale }}
+                    className="pointer-events-none absolute inset-0"
+                  >
+                    <span className="absolute left-0 top-0 h-5 w-5 border-l border-t border-muted-foreground/60 transition-colors group-hover:border-foreground" />
+                    <span className="absolute right-0 top-0 h-5 w-5 border-r border-t border-muted-foreground/60 transition-colors group-hover:border-foreground" />
+                    <span className="absolute bottom-0 left-0 h-5 w-5 border-b border-l border-muted-foreground/60 transition-colors group-hover:border-foreground" />
+                    <span className="absolute bottom-0 right-0 h-5 w-5 border-b border-r border-muted-foreground/60 transition-colors group-hover:border-foreground" />
+                  </motion.div>
 
-                  <div className="border border-border bg-card p-6 shadow-sm transition-shadow group-hover:shadow-md sm:p-8">
+                  <div className="relative border border-border bg-card p-6 shadow-sm transition-shadow group-hover:shadow-md sm:p-8">
                     <CvSheetContent compact />
                   </div>
-                </div>
+                </motion.div>
               </div>
             </div>
           </section>
@@ -937,18 +1005,24 @@ export function PersonalPortfolio() {
                     <Wrench className="h-4 w-4 text-muted-foreground" />
                     Tools
                   </div>
-                  <div className="space-y-4">
-                    <p className="text-[15px] leading-relaxed text-secondary-ink">{toolsLine}</p>
-                    <div className="flex flex-wrap gap-2">
-                      {['Apollo.io', 'Volza', 'Zoho CRM', 'Amazon Seller Central', 'Flipkart', 'Blinkit', 'Odoo', 'Notion', 'Canva', 'ChatGPT', 'Claude', 'Gemini', 'Cursor'].map((tool) => (
-                        <span
-                          key={tool}
-                          className="rounded-sm border border-border bg-card px-2.5 py-1 font-mono text-[11px] text-secondary-ink"
-                        >
-                          {tool}
-                        </span>
-                      ))}
-                    </div>
+                  <div className="grid gap-4 md:grid-cols-3">
+                    {toolCategories.map((category) => (
+                      <div key={category.title} className="border border-border bg-card p-4">
+                        <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground">
+                          {category.index} · {category.title}
+                        </p>
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          {category.tools.map((tool) => (
+                            <span
+                              key={tool}
+                              className="rounded-sm border border-border bg-background px-2 py-0.5 font-mono text-[11px] text-secondary-ink"
+                            >
+                              {tool}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
 
