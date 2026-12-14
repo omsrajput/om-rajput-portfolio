@@ -18,9 +18,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        bagel: ['Bagel Fat One', 'cursive'],
-        display: ['Space Grotesk', 'sans-serif'],
-        mono: ['IBM Plex Mono', 'monospace'],
+        sans: ['Schibsted Grotesk', 'sans-serif'],
+        display: ['Schibsted Grotesk', 'sans-serif'],
+        mono: ['Fragment Mono', 'monospace'],
       },
       colors: {
         border: "var(--border)",

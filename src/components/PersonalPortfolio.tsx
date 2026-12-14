@@ -1,123 +1,207 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
-  ArrowDownRight,
+  ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   Check,
   Copy,
   Download,
-  ExternalLink,
   FileText,
-  Linkedin,
-  Mail,
-  MapPin,
+  Globe,
+  Lightbulb,
   Menu,
-  Phone,
-  ShoppingBag,
-  Sparkles,
+  Moon,
+  Printer,
+  Sun,
+  Wrench,
   X,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+
 const resumeUrl = `${import.meta.env.BASE_URL}om-rajput-resume.pdf`
 const apmOfferUrl = `${import.meta.env.BASE_URL}lineark-apm-offer-letter.jpeg`
 const bdeOfferUrl = `${import.meta.env.BASE_URL}lineark-bde-offer-letter.jpeg`
 
-type RoleLens = 'product' | 'commerce' | 'growth'
+type ViewMode = 'home' | 'cv'
+type CaseStudyId = 'rozka' | 'vibedev'
 type LaunchStage = 'brand' | 'product' | 'research' | 'channels' | 'operations'
 type RoadmapStage = 'now' | 'next' | 'later'
 
-const lensInfo: Record<RoleLens, { label: string; title: string; summary: string; target: string; action: string }> = {
-  product: {
-    label: 'Product',
-    title: 'Product strategy & AI',
-    summary: 'Roadmaps, feature choices, and user journeys with engineering.',
-    target: '#vibedev',
-    action: 'Explore VibeDev',
-  },
-  commerce: {
-    label: 'E-commerce',
-    title: 'Brand & marketplace operations',
-    summary: 'Rozka launch planning, marketplace setup, and inventory.',
-    target: '#rozka',
-    action: 'Explore the Rozka launch',
-  },
-  growth: {
-    label: 'B2B / Growth',
-    title: 'Research-led business development',
-    summary: 'Buyer research and CRM follow-through for Lineark Global.',
-    target: '#lineark',
-    action: 'See Lineark experience',
-  },
+interface ExperienceItem {
+  id: string
+  role: string
+  organisation: string
+  dates: string
+  place: string
+  summary: string
+  highlights: string[]
 }
 
-const lensOrder: RoleLens[] = ['product', 'commerce', 'growth']
+interface EducationItem {
+  id: string
+  degree: string
+  institution: string
+  year: string
+  place: string
+  details: string
+}
 
-const launchStages: Record<LaunchStage, { number: string; label: string; title: string; description: string; proof: string[] }> = {
+interface CaseNote {
+  id: CaseStudyId
+  year: string
+  organisation: string
+  role: string
+  title: string
+  summary: string
+  problem: string
+  did: string[]
+  changed: string
+  differently: string
+}
+
+const experienceItems: ExperienceItem[] = [
+  {
+    id: 'lineark-bde',
+    role: 'Business Development Executive',
+    organisation: 'Lineark Global',
+    dates: 'Jan 2026 — Jul 2026',
+    place: 'Gandhinagar, India',
+    summary: 'Seeds and spices import-export business.',
+    highlights: [
+      'Researched prospective international buyers using Apollo.io and Volza for seeds and spices.',
+      'Organized lead records and sales follow-up workflows in Zoho CRM and Zoho Bigin.',
+      'Coordinated prospect outreach and export documentation workflows with Microsoft Teams.',
+    ],
+  },
+  {
+    id: 'rozka-apm',
+    role: 'Associate Product Management Intern',
+    organisation: 'Rozka (Lineark Global)',
+    dates: 'Jan 2026 — Jul 2026',
+    place: 'Gandhinagar, India',
+    summary: 'Healthy seed FMCG brand by Lineark Global.',
+    highlights: [
+      'Supported chia and pumpkin seed launches across planning, manufacturing, branding, and pricing.',
+      'Contributed to Rozka brand identity, including its name, “Your Daily Crunch” tagline, and packaging.',
+      'Managed catalog onboarding on Amazon Seller Central, Flipkart Seller Hub, and Blinkit; tracked stock in Odoo Inventory.',
+      'Ran daily operations and social channels with Canva, Buffer, Notion, and generative AI.',
+    ],
+  },
+]
+
+const educationItems: EducationItem[] = [
+  {
+    id: 'indrashil',
+    degree: 'BTech, Computer Science',
+    institution: 'Indrashil University',
+    year: '2026',
+    place: 'Rajpur, Gujarat',
+    details: 'Bachelor of Technology in Computer Science · CGPA 7.0',
+  },
+  {
+    id: 'bba-polytechnic',
+    degree: 'Diploma, Civil Engineering',
+    institution: 'Dr. BBA Polytechnic, Karad',
+    year: '2023',
+    place: 'Karad, Gujarat',
+    details: 'Diploma in Civil Engineering · CGPA 6.63',
+  },
+]
+
+const caseNotes: CaseNote[] = [
+  {
+    id: 'rozka',
+    year: '2026',
+    organisation: 'Rozka (Lineark Global)',
+    role: 'Associate Product Management Intern',
+    title: 'Launching Rozka: Your Daily Crunch',
+    summary:
+      'From brand naming and packaging to marketplace onboarding on Amazon, Flipkart, Blinkit, and Odoo.',
+    problem:
+      'Lineark Global needed to launch a new consumer healthy-seed FMCG line from scratch, moving from raw commodity supply to retail-ready SKUs across major Indian marketplaces.',
+    did: [
+      'Contributed to brand naming, the “Your Daily Crunch” tagline, product positioning, and packaging direction for chia and pumpkin seeds.',
+      'Conducted market, competitor, and pricing research using generative AI workflows to guide SKU pricing and marketplace listings.',
+      'Managed catalog onboarding and seller operations across Amazon Seller Central, Flipkart Seller Hub, and Blinkit Seller Portal.',
+      'Tracked stock in Odoo Inventory and planned social content in Canva, Buffer, and Notion.',
+    ],
+    changed:
+      'Rozka launched across multi-channel e-commerce and quick-commerce storefronts with structured inventory tracking, consistent brand messaging, and repeatable daily operations.',
+    differently:
+      'Standardize marketplace listing templates and image assets earlier so catalog approvals across Amazon, Flipkart, and Blinkit move in parallel.',
+  },
+  {
+    id: 'vibedev',
+    year: '2026',
+    organisation: 'Selected Product Project',
+    role: 'Product Strategy & GTM',
+    title: 'VibeDev product strategy and GTM',
+    summary:
+      'Product roadmap, feature prioritization, user journeys, and go-to-market planning for an AI website and app builder.',
+    problem:
+      'VibeDev needed a clear product roadmap, target audience definition, and go-to-market plan in a crowded AI website and app builder category.',
+    did: [
+      'Conducted competitor research across AI website and app builders to identify positioning gaps.',
+      'Defined target user segments and mapped core prompt-to-publish user journeys with engineering.',
+      'Structured a Now, Next, and Later roadmap to sequence core builder features ahead of go-to-market launch.',
+    ],
+    changed:
+      'Engineering and product aligned around prioritized user journeys, a clear feature scope, and a concrete go-to-market narrative.',
+    differently:
+      'Run structured prototype usability checks with five target builders before locking the Next phase scope.',
+  },
+]
+
+const rozkaStages: Record<LaunchStage, { label: string; summary: string; artifacts: string[] }> = {
   brand: {
-    number: '01',
     label: 'Brand',
-    title: 'Give the product a point of view',
-    description: 'Contributed to Rozka’s identity: the name, “Your Daily Crunch” tagline, product positioning, packaging direction, and marketplace content.',
-    proof: ['Brand identity', 'Product positioning', 'Packaging direction'],
+    summary: 'Defined the Rozka brand name, “Your Daily Crunch” tagline, positioning, and packaging direction.',
+    artifacts: ['Brand identity', 'Tagline & positioning', 'Packaging direction'],
   },
   product: {
-    number: '02',
     label: 'Product',
-    title: 'Prepare chia and pumpkin seed products',
-    description: 'Supported product planning, manufacturing, packaging, pricing research, and go-to-market preparation for the launch.',
-    proof: ['Chia seeds', 'Pumpkin seeds', 'Launch preparation'],
+    summary: 'Supported chia and pumpkin seed launches across product planning, manufacturing coordination, and SKU readiness.',
+    artifacts: ['Chia & pumpkin SKUs', 'Manufacturing handoff', 'Pricing alignment'],
   },
   research: {
-    number: '03',
     label: 'Research',
-    title: 'Use market context to shape decisions',
-    description: 'Conducted market, competitor, and pricing research, with generative AI tools supporting research and product documentation.',
-    proof: ['Market research', 'Competitor review', 'Pricing research'],
+    summary: 'Conducted market, competitor, and pricing research supported by generative AI workflows and documentation.',
+    artifacts: ['Competitor matrix', 'Price benchmarking', 'Product documentation'],
   },
   channels: {
-    number: '04',
     label: 'Channels',
-    title: 'Bring the catalog to marketplaces',
-    description: 'Managed catalog onboarding and seller operations across Amazon Seller Central, Flipkart Seller Hub, and Blinkit.',
-    proof: ['Amazon Seller Central', 'Flipkart Seller Hub', 'Blinkit'],
+    summary: 'Managed catalog onboarding and seller operations across Amazon Seller Central, Flipkart Seller Hub, and Blinkit.',
+    artifacts: ['Amazon Seller Central', 'Flipkart Seller Hub', 'Blinkit Seller Portal'],
   },
   operations: {
-    number: '05',
     label: 'Operations',
-    title: 'Keep the day-to-day moving',
-    description: 'Tracked stock in Odoo Inventory, managed social channels, created visuals in Canva, and planned posts with Buffer and Notion.',
-    proof: ['Odoo Inventory', 'Canva', 'Buffer & Notion'],
+    summary: 'Tracked stock in Odoo Inventory and managed daily social scheduling with Canva, Buffer, and Notion.',
+    artifacts: ['Odoo Inventory', 'Canva & Buffer', 'Notion content calendar'],
   },
 }
 
-const launchOrder: LaunchStage[] = ['brand', 'product', 'research', 'channels', 'operations']
-
-const roadmapStages: Record<RoadmapStage, { label: string; title: string; description: string; work: string[] }> = {
+const vibedevRoadmap: Record<RoadmapStage, { label: string; title: string; points: string[] }> = {
   now: {
     label: 'Now',
-    title: 'Set product direction',
-    description: 'Co-led product strategy and go-to-market for an AI website and app builder, defining its roadmap and feature priorities.',
-    work: ['Roadmap definition', 'Feature prioritization'],
+    title: 'Core user journey & audience focus',
+    points: ['Prompt-to-preview builder flow', 'Primary target audience definition', 'Engineering alignment on scope'],
   },
   next: {
     label: 'Next',
-    title: 'Connect audience to journeys',
-    description: 'Worked with engineering on target audiences and user journeys so product decisions connected to how people build.',
-    work: ['Target audience', 'User journeys with engineering'],
+    title: 'Feature prioritization & iteration',
+    points: ['Competitor gap differentiation', 'Guided editing & template workflows', 'Early user feedback loops'],
   },
   later: {
     label: 'Later',
-    title: 'Carry insight into go-to-market',
-    description: 'Used competitor research to support product strategy and go-to-market planning.',
-    work: ['Competitor research', 'GTM planning'],
+    title: 'Go-to-market rollout',
+    points: ['Positioning narrative & launch assets', 'Self-serve onboarding polish', 'Community & creator distribution'],
   },
 }
-
-const roadmapOrder: RoadmapStage[] = ['now', 'next', 'later']
 
 const offerLetters = [
   {
     id: 'apm',
     title: 'Associate Product Manager (Intern)',
+    organisation: 'Lineark Global',
     term: 'January 6 – July 6, 2026',
     image: apmOfferUrl,
     alt: 'Lineark Global internship offer letter for Associate Product Manager Intern, addressed to Om Rajput',
@@ -125,88 +209,225 @@ const offerLetters = [
   {
     id: 'bde',
     title: 'Business Development Executive (Intern)',
+    organisation: 'Lineark Global',
     term: 'January 6 – July 6, 2026',
     image: bdeOfferUrl,
     alt: 'Lineark Global internship offer letter for Business Development Executive Intern, addressed to Om Rajput',
   },
 ]
 
-const navLinks = [
-  { label: 'About', href: '#about' },
-  { label: 'Experience', href: '#experience' },
-  { label: 'Work', href: '#work' },
-  { label: 'Toolkit', href: '#toolkit' },
-  { label: 'Proof', href: '#documents' },
-  { label: 'Contact', href: '#contact' },
-]
+const skillsLine =
+  'Product strategy · Discovery · Roadmaps · Requirements · Feature prioritization · Go-to-market · Prompt engineering · AI workflow design · B2B lead generation · Pricing · Marketplace operations'
 
-const skillGroups = [
-  {
-    title: 'Product & AI',
-    skills: ['Product strategy', 'Discovery', 'Roadmaps', 'Requirements', 'Feature prioritization', 'Product lifecycle', 'Launch & GTM', 'Prompt engineering', 'LLM fundamentals', 'AI workflow design'],
-  },
-  {
-    title: 'Business & operations',
-    skills: ['B2B lead generation', 'Prospect research', 'Market & competitor analysis', 'Pricing', 'CRM workflows', 'Marketplace onboarding', 'Catalog management', 'Inventory coordination', 'Content planning'],
-  },
-  {
-    title: 'Tools',
-    skills: ['Apollo.io', 'Volza', 'Zoho CRM', 'Zoho Bigin', 'Amazon Seller Central', 'Flipkart Seller Hub', 'Blinkit', 'Odoo', 'Canva', 'Buffer', 'Notion', 'ChatGPT', 'Claude', 'Gemini', 'Cursor', 'GitHub Copilot', 'Higgsfield', 'Excel', 'Tableau'],
-  },
-]
+const toolsLine =
+  'Apollo.io · Volza · Zoho CRM · Zoho Bigin · Amazon Seller Central · Flipkart Seller Hub · Blinkit · Odoo Inventory · Canva · Buffer · Notion · Microsoft Teams · ChatGPT · Claude · Gemini · Cursor · GitHub Copilot · Higgsfield · Excel · Tableau'
 
-function SectionHeading({
-  number,
-  eyebrow,
-  title,
-  description,
-}: {
-  number: string
-  eyebrow: string
-  title: string
-  description?: string
-}) {
+const languagesLine = 'English'
+
+function getGandhinagarTime(): string {
+  try {
+    return new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(new Date())
+  } catch {
+    return '12:00'
+  }
+}
+
+function CvSheetContent({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="mb-10 grid gap-4 md:grid-cols-[minmax(8rem,0.35fr)_minmax(0,0.65fr)] md:gap-8">
-      <div className="flex items-center gap-3 font-mono text-xs text-muted-foreground">
-        <span className="text-portfolio-coral">{number}</span>
-        <span>{eyebrow}</span>
+    <div className={compact ? 'space-y-4 text-[10px] leading-[1.45] sm:text-[11px]' : 'space-y-6 text-[13px] leading-[1.5]'}>
+      <div className="border-b border-border pb-4">
+        <h2
+          className={
+            compact
+              ? 'font-display text-lg font-bold tracking-[-0.03em] text-foreground sm:text-xl'
+              : 'font-display text-3xl font-bold tracking-[-0.03em] text-foreground'
+          }
+        >
+          Om Rajput
+        </h2>
+        <p className={compact ? 'mt-0.5 text-[11px] text-secondary-ink' : 'mt-1 text-sm text-secondary-ink'}>
+          Product &amp; Business Development
+        </p>
+        <p
+          className={
+            compact
+              ? 'mt-1.5 flex flex-wrap gap-x-2 font-mono text-[9px] text-muted-foreground'
+              : 'mt-2 flex flex-wrap gap-x-2.5 font-mono text-[11px] text-muted-foreground'
+          }
+        >
+          <span>Gandhinagar, India</span>
+          <span>·</span>
+          <span>omrajput8079@gmail.com</span>
+          <span>·</span>
+          <span>linkedin.com/in/om-rajput</span>
+          <span>·</span>
+          <span>omsrajput.github.io/om-rajput-portfolio</span>
+        </p>
+        <p className={compact ? 'mt-2 text-[10px] text-secondary-ink' : 'mt-3 text-[13px] text-secondary-ink'}>
+          Product and business development professional with experience in FMCG launches, e-commerce operations, B2B lead generation, and AI product strategy.
+        </p>
       </div>
+
       <div>
-        <h2 className="font-display text-3xl font-semibold leading-tight sm:text-4xl">{title}</h2>
-        {description && <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">{description}</p>}
+        <h3 className={compact ? 'mb-2 font-mono text-[9px] uppercase tracking-[0.08em] text-muted-foreground' : 'mb-3 font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground'}>
+          Experience
+        </h3>
+        <div className={compact ? 'space-y-2.5' : 'space-y-4'}>
+          {experienceItems.map((item) => (
+            <div key={item.id} className="cv-row">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="font-semibold text-foreground">
+                  {item.role}, {item.organisation}
+                </p>
+                <p className={compact ? 'font-mono text-[9px] text-muted-foreground' : 'font-mono text-[11px] text-muted-foreground'}>
+                  {item.dates} · {item.place}
+                </p>
+              </div>
+              <ul className={compact ? 'mt-1 list-disc space-y-0.5 pl-4 text-secondary-ink' : 'mt-1.5 list-disc space-y-1 pl-4 text-secondary-ink'}>
+                {item.highlights.map((bullet) => (
+                  <li key={bullet}>{bullet}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
       </div>
+
+      <div>
+        <h3 className={compact ? 'mb-2 font-mono text-[9px] uppercase tracking-[0.08em] text-muted-foreground' : 'mb-3 font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground'}>
+          Selected Work
+        </h3>
+        <div className={compact ? 'space-y-1.5' : 'space-y-2.5'}>
+          {caseNotes.map((note) => (
+            <div key={note.id} className="cv-row flex flex-wrap items-baseline justify-between gap-2">
+              <p className="font-semibold text-foreground">{note.title}</p>
+              <p className={compact ? 'font-mono text-[9px] text-muted-foreground' : 'font-mono text-[11px] text-muted-foreground'}>
+                {note.organisation} · {note.year}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <h3 className={compact ? 'mb-2 font-mono text-[9px] uppercase tracking-[0.08em] text-muted-foreground' : 'mb-3 font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground'}>
+          Education
+        </h3>
+        <div className={compact ? 'space-y-1.5' : 'space-y-2'}>
+          {educationItems.map((edu) => (
+            <div key={edu.id} className="cv-row flex flex-wrap items-baseline justify-between gap-2">
+              <p className="font-semibold text-foreground">
+                {edu.degree}, {edu.institution}
+              </p>
+              <p className={compact ? 'font-mono text-[9px] text-muted-foreground' : 'font-mono text-[11px] text-muted-foreground'}>
+                {edu.year} · {edu.place}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="cv-row space-y-1.5">
+        <h3 className={compact ? 'mb-1.5 font-mono text-[9px] uppercase tracking-[0.08em] text-muted-foreground' : 'mb-2 font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground'}>
+          Skills
+        </h3>
+        <p className="text-secondary-ink">
+          <span className="font-semibold text-foreground">Skills: </span>
+          {skillsLine}
+        </p>
+        <p className="text-secondary-ink">
+          <span className="font-semibold text-foreground">Tools: </span>
+          {toolsLine}
+        </p>
+      </div>
+
+      <p className={compact ? 'border-t border-border pt-2 font-mono text-[9px] text-muted-foreground' : 'border-t border-border pt-3 font-mono text-[11px] text-muted-foreground'}>
+        The current version of this CV is at omsrajput.github.io/om-rajput-portfolio
+      </p>
     </div>
   )
 }
 
 export function PersonalPortfolio() {
-  const [lens, setLens] = useState<RoleLens>('product')
+  const [view, setView] = useState<ViewMode>('home')
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false
+    return window.localStorage.getItem('present-theme') === 'dark'
+  })
+  const [localTime, setLocalTime] = useState<string>(() => getGandhinagarTime())
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [activeCaseId, setActiveCaseId] = useState<CaseStudyId | null>(null)
   const [launchStage, setLaunchStage] = useState<LaunchStage>('brand')
   const [roadmapStage, setRoadmapStage] = useState<RoadmapStage>('now')
-  const [openOfferId, setOpenOfferId] = useState<string | null>(null)
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [activeOfferId, setActiveOfferId] = useState<string | null>(null)
+  const [messageOpen, setMessageOpen] = useState(false)
+  const [privacyOpen, setPrivacyOpen] = useState(false)
   const [emailCopied, setEmailCopied] = useState(false)
-  const activeOffer = offerLetters.find((offer) => offer.id === openOfferId) ?? null
-  const activeLens = lensInfo[lens]
-  const activeLaunch = launchStages[launchStage]
-  const activeRoadmap = roadmapStages[roadmapStage]
+  const [msgName, setMsgName] = useState('')
+  const [msgEmail, setMsgEmail] = useState('')
+  const [msgCompany, setMsgCompany] = useState('')
+  const [msgBody, setMsgBody] = useState('')
+
+  const activeCase = useMemo(
+    () => caseNotes.find((note) => note.id === activeCaseId) ?? null,
+    [activeCaseId]
+  )
+  const activeOffer = useMemo(
+    () => offerLetters.find((offer) => offer.id === activeOfferId) ?? null,
+    [activeOfferId]
+  )
 
   useEffect(() => {
-    if (!activeOffer) return
+    document.documentElement.classList.toggle('dark', isDark)
+    window.localStorage.setItem('present-theme', isDark ? 'dark' : 'light')
+  }, [isDark])
 
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setLocalTime(getGandhinagarTime())
+    }, 30000)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  useEffect(() => {
+    const hasOverlay = Boolean(activeCase || activeOffer || messageOpen || privacyOpen)
+    if (!hasOverlay) return
     const previousOverflow = document.body.style.overflow
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpenOfferId(null)
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setActiveCaseId(null)
+        setActiveOfferId(null)
+        setMessageOpen(false)
+        setPrivacyOpen(false)
+      }
     }
-
     document.body.style.overflow = 'hidden'
-    window.addEventListener('keydown', closeOnEscape)
+    window.addEventListener('keydown', onKeyDown)
     return () => {
       document.body.style.overflow = previousOverflow
-      window.removeEventListener('keydown', closeOnEscape)
+      window.removeEventListener('keydown', onKeyDown)
     }
-  }, [activeOffer])
+  }, [activeCase, activeOffer, messageOpen, privacyOpen])
+
+  const openCvView = () => {
+    setView('cv')
+    setMobileMenuOpen(false)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const navigateHomeSection = (hash: string) => {
+    setView('home')
+    setMobileMenuOpen(false)
+    window.setTimeout(() => {
+      const target = document.getElementById(hash)
+      if (target) target.scrollIntoView({ behavior: 'smooth' })
+    }, 40)
+  }
 
   const copyEmail = async () => {
     try {
@@ -218,499 +439,918 @@ export function PersonalPortfolio() {
     }
   }
 
+  const handlePrintCv = () => {
+    if (view !== 'cv') {
+      setView('cv')
+      window.setTimeout(() => window.print(), 150)
+    } else {
+      window.print()
+    }
+  }
+
+  const handleMessageSubmit = (event: React.FormEvent) => {
+    event.preventDefault()
+    const subject = encodeURIComponent(
+      `Portfolio message from ${msgName || 'Visitor'}${msgCompany ? ` (${msgCompany})` : ''}`
+    )
+    const body = encodeURIComponent(
+      `Name: ${msgName}\nEmail: ${msgEmail}${msgCompany ? `\nCompany: ${msgCompany}` : ''}\n\n${msgBody}`
+    )
+    window.location.href = `mailto:omrajput8079@gmail.com?subject=${subject}&body=${body}`
+    setMessageOpen(false)
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-background focus:px-4 focus:py-3 focus:text-foreground">
-        Skip to content
-      </a>
+      <header className="no-print sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-5 sm:px-8 md:px-12">
+          <button
+            type="button"
+            onClick={() => navigateHomeSection('top')}
+            className="font-display text-base font-semibold tracking-[-0.01em] text-foreground transition-opacity hover:opacity-75"
+          >
+            Om Rajput
+          </button>
 
-      <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-8">
-          <a href="#top" className="flex shrink-0 items-center gap-2" aria-label="Om Rajput, back to top">
-            <img src={`${import.meta.env.BASE_URL}favicon.png`} alt="" className="h-8 w-8 object-contain" />
-            <span className="font-display text-sm font-bold">OM RAJPUT</span>
-          </a>
-
-          <nav aria-label="Main navigation" className="hidden items-center gap-5 lg:flex">
-            {navLinks.map((link) => (
-              <a key={link.href} href={link.href} className="text-sm text-muted-foreground transition-colors hover:text-foreground">
-                {link.label}
-              </a>
-            ))}
+          <nav aria-label="Main navigation" className="hidden items-center gap-7 md:flex">
+            <button
+              type="button"
+              onClick={() => navigateHomeSection('work')}
+              className="text-sm text-secondary-ink transition-colors hover:text-foreground"
+            >
+              Work
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateHomeSection('experience')}
+              className="text-sm text-secondary-ink transition-colors hover:text-foreground"
+            >
+              Experience
+            </button>
+            <button
+              type="button"
+              onClick={openCvView}
+              className={`text-sm transition-colors hover:text-foreground ${
+                view === 'cv' ? 'font-semibold text-foreground underline underline-offset-4' : 'text-secondary-ink'
+              }`}
+            >
+              CV
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateHomeSection('documents')}
+              className="text-sm text-secondary-ink transition-colors hover:text-foreground"
+            >
+              Proof
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateHomeSection('contact')}
+              className="text-sm text-secondary-ink transition-colors hover:text-foreground"
+            >
+              Contact
+            </button>
           </nav>
 
-          <div className="flex items-center gap-2">
-            <Button asChild variant="outline" className="hidden rounded-sm sm:inline-flex">
-              <a href={resumeUrl} download="Om-Rajput-Resume.pdf" aria-label="Download Om Rajput's résumé">
-                <Download aria-hidden="true" />
-                <span>Résumé</span>
-              </a>
-            </Button>
-            <Button
+          <div className="flex items-center gap-2.5">
+            <span className="hidden items-center gap-2 rounded-full border border-border bg-card px-3 py-1 font-mono text-xs text-foreground sm:inline-flex">
+              <span className="h-2 w-2 rounded-full bg-status-open" />
+              Available now
+            </span>
+            <button
               type="button"
-              variant="outline"
-              size="icon"
-              className="rounded-sm lg:hidden"
-              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              aria-expanded={mobileMenuOpen}
-              onClick={() => setMobileMenuOpen((isOpen) => !isOpen)}
+              onClick={() => setIsDark((prev) => !prev)}
+              aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-secondary"
             >
-              {mobileMenuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-            </Button>
+              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileMenuOpen}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-card text-foreground md:hidden"
+            >
+              {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
           </div>
         </div>
 
         {mobileMenuOpen && (
-          <nav aria-label="Mobile navigation" className="grid gap-1 border-t border-border px-4 py-3 lg:hidden">
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="py-2 text-sm text-muted-foreground hover:text-foreground"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                {link.label}
-              </a>
-            ))}
-            <a href={resumeUrl} download="Om-Rajput-Resume.pdf" className="py-2 text-sm font-semibold text-foreground" onClick={() => setMobileMenuOpen(false)}>
-              Download résumé
-            </a>
-          </nav>
+          <div className="border-t border-border bg-background px-5 py-4 md:hidden">
+            <div className="flex flex-col gap-3">
+              <button type="button" onClick={() => navigateHomeSection('work')} className="text-left text-base text-foreground">
+                Work
+              </button>
+              <button type="button" onClick={() => navigateHomeSection('experience')} className="text-left text-base text-foreground">
+                Experience
+              </button>
+              <button type="button" onClick={openCvView} className="text-left text-base text-foreground">
+                CV
+              </button>
+              <button type="button" onClick={() => navigateHomeSection('documents')} className="text-left text-base text-foreground">
+                Proof
+              </button>
+              <button type="button" onClick={() => navigateHomeSection('contact')} className="text-left text-base text-foreground">
+                Contact
+              </button>
+              <div className="mt-2 flex items-center justify-between border-t border-border pt-3">
+                <span className="inline-flex items-center gap-2 font-mono text-xs text-foreground">
+                  <span className="h-2 w-2 rounded-full bg-status-open" />
+                  Available now
+                </span>
+                <a href="mailto:omrajput8079@gmail.com" className="font-mono text-xs underline underline-offset-4">
+                  omrajput8079@gmail.com
+                </a>
+              </div>
+            </div>
+          </div>
         )}
       </header>
 
-      <main id="main-content" className="pb-24">
-        <section id="top" className="portfolio-hero border-b border-border">
-          <div className="portfolio-hero-inner mx-auto grid max-w-7xl items-center gap-5 px-4 py-5 sm:px-8 md:grid-cols-[minmax(0,1.2fr)_minmax(17rem,0.8fr)] md:gap-10 md:py-7">
-            <div className="flex flex-col justify-center">
-              <p className="mb-4 flex items-center gap-2 font-mono text-xs text-muted-foreground">
-                <span className="h-2 w-2 rounded-full bg-portfolio-teal" />
-                PRODUCT · OPERATIONS · GO-TO-MARKET
+      {view === 'cv' ? (
+        <main className="mx-auto max-w-[1280px] px-5 py-12 sm:px-8 md:px-12 md:py-16">
+          <div className="no-print mb-10 grid gap-6 md:grid-cols-[280px_1fr] md:gap-10">
+            <div className="font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground">CV</div>
+            <div className="space-y-5">
+              <p className="max-w-xl text-base leading-relaxed text-secondary-ink">
+                This is my CV, built from the same data as the rest of the site, so it’s always the current version. Save it as a PDF or download the copy below.
               </p>
-              <h1 className="font-display text-5xl font-bold leading-none sm:text-6xl xl:text-7xl">
-                Om Rajput<span className="text-portfolio-coral">.</span>
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handlePrintCv}
+                  className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                >
+                  <Printer className="h-4 w-4" />
+                  Save as PDF
+                </button>
+                <a
+                  href={resumeUrl}
+                  download="Om-Rajput-Resume.pdf"
+                  className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
+                >
+                  <Download className="h-4 w-4" />
+                  Download original PDF
+                </a>
+                <button
+                  type="button"
+                  onClick={() => navigateHomeSection('top')}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-sm text-secondary-ink transition-colors hover:text-foreground"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                  Back to the site
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-[280px_1fr] md:gap-10">
+            <div className="no-print hidden md:block" />
+            <article id="cv" className="print-sheet max-w-[760px] rounded-sm border border-border bg-card p-6 shadow-sm sm:p-10">
+              <CvSheetContent />
+            </article>
+          </div>
+        </main>
+      ) : (
+        <main id="top">
+          {/* Hero */}
+          <section className="border-b border-border">
+            <div className="mx-auto max-w-[1280px] px-5 pb-16 pt-12 sm:px-8 md:px-12 md:pb-24 md:pt-16">
+              <p className="font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground">
+                PRODUCT &amp; BUSINESS DEVELOPMENT · GANDHINAGAR, INDIA
+              </p>
+              <h1 className="mt-4 font-display text-[clamp(3.75rem,14vw,12rem)] font-bold leading-[0.88] tracking-[-0.045em] text-foreground">
+                Om Rajput
               </h1>
-              <p className="mt-4 max-w-xl font-display text-xl font-medium leading-snug sm:text-2xl">
-                Product &amp; business development.
+
+              <div className="mt-7 flex flex-wrap items-center gap-2 font-mono text-xs text-secondary-ink">
+                <span className="inline-flex items-center gap-2 font-medium text-foreground">
+                  <span className="h-2 w-2 rounded-full bg-status-open" />
+                  Available now
+                </span>
+                <span>·</span>
+                <span>{localTime} in Gandhinagar</span>
+              </div>
+
+              <p className="mt-6 max-w-[760px] text-xl leading-[1.38] tracking-[-0.01em] text-foreground sm:text-2xl md:text-[26px]">
+                I’m a product and business development professional in Gandhinagar. I work across FMCG launches, e-commerce operations, B2B lead generation, and AI product strategy—helping bring Rozka’s healthy seed products to market and supporting Lineark Global’s export pipeline.
               </p>
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                Work across FMCG launches, e-commerce operations, AI product work, and B2B growth.
-              </p>
-              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
-                <span className="inline-flex items-center gap-2"><MapPin className="h-4 w-4 text-portfolio-teal" aria-hidden="true" />Gandhinagar, Gujarat, India</span>
-                <a className="inline-flex items-center gap-2 transition-colors hover:text-foreground" href="https://www.linkedin.com/in/om-rajput" target="_blank" rel="noreferrer">
-                  <Linkedin className="h-4 w-4 text-portfolio-violet" aria-hidden="true" />LinkedIn<ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+
+              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-secondary-ink">
+                <a
+                  href="mailto:omrajput8079@gmail.com"
+                  className="underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground"
+                >
+                  omrajput8079@gmail.com
                 </a>
-              </div>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Button asChild className="rounded-sm bg-portfolio-coral text-foreground hover:bg-portfolio-coral/90">
-                  <a href="#work">Selected work<ArrowDownRight aria-hidden="true" /></a>
-                </Button>
-                <Button asChild variant="outline" className="rounded-sm">
-                  <a href={resumeUrl} download="Om-Rajput-Resume.pdf"><Download aria-hidden="true" />Résumé</a>
-                </Button>
-              </div>
-            </div>
-
-            <aside className="flex flex-col justify-center border-t border-border pt-4 md:border-l md:border-t-0 md:py-4 md:pl-8">
-              <div className="mb-4 flex items-center justify-between">
-                <p className="font-mono text-xs text-muted-foreground">CHOOSE A ROLE LENS</p>
-                <img src={`${import.meta.env.BASE_URL}favicon.png`} alt="" className="hidden h-12 w-12 object-contain sm:block" />
-              </div>
-              <div role="group" aria-label="View portfolio by role" className="flex gap-1.5">
-                {lensOrder.map((key) => (
-                  <Button
-                    key={key}
-                    type="button"
-                    variant={lens === key ? 'default' : 'outline'}
-                    aria-pressed={lens === key}
-                    className={`h-9 flex-1 rounded-sm px-2 text-xs ${lens === key ? 'bg-foreground text-background hover:bg-foreground/90' : ''}`}
-                    onClick={() => setLens(key)}
-                  >
-                    {lensInfo[key].label}
-                  </Button>
-                ))}
-              </div>
-              <div className="mt-3 min-h-0 border-l-2 border-portfolio-coral pl-4 md:min-h-28">
-                <p className="font-mono text-xs text-muted-foreground">CURRENT FOCUS</p>
-                <h2 className="mt-1 font-display text-lg font-semibold">{activeLens.title}</h2>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{activeLens.summary}</p>
-                <a href={activeLens.target} className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-foreground hover:text-portfolio-violet">
-                  {activeLens.action}<ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                <a
+                  href="https://www.linkedin.com/in/om-rajput"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground"
+                >
+                  LinkedIn
+                  <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
-              </div>
-            </aside>
-          </div>
-        </section>
-
-        <section aria-label="Portfolio focus areas" className="border-b border-border">
-          <div className="mx-auto grid max-w-7xl grid-cols-3 gap-2 px-4 py-6 sm:gap-5 sm:px-8">
-            {[
-              { number: '01', label: 'Product direction', value: 'Roadmaps · discovery · GTM', color: 'text-portfolio-coral' },
-              { number: '02', label: 'FMCG & e-commerce', value: 'Launch · marketplace · operations', color: 'text-portfolio-violet' },
-              { number: '03', label: 'B2B development', value: 'Buyer research · CRM workflows', color: 'text-portfolio-teal' },
-            ].map((item) => (
-              <div key={item.number} className="flex items-start gap-3">
-                <span className={`font-mono text-xs ${item.color}`}>{item.number}</span>
-                <div>
-                  <p className="text-sm font-semibold">{item.label}</p>
-                  <p className="mt-1 hidden text-xs text-muted-foreground sm:block">{item.value}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section id="about" className="scroll-mt-24 border-b border-border py-16 sm:py-20">
-          <div className="mx-auto max-w-7xl px-4 sm:px-8">
-            <SectionHeading
-              number="01"
-              eyebrow="ABOUT"
-              title="Product thinking, close to the work."
-              description="I work across product strategy, launches, marketplace operations, and business development. My experience ranges from supporting Rozka’s chia and pumpkin seed launch to building research and follow-up workflows for Lineark Global."
-            />
-            <div className="grid gap-6 border-t border-border pt-6 sm:grid-cols-3">
-              <p className="text-sm leading-relaxed text-muted-foreground">Computer Science foundation with a practical interest in how products get planned, positioned, launched, and operated.</p>
-              <p className="text-sm leading-relaxed text-muted-foreground">Comfortable connecting product, operations, marketing, and engineering through clear research and organized execution.</p>
-              <p className="text-sm leading-relaxed text-muted-foreground">Based in Gandhinagar, India; open to product, growth, and business development opportunities.</p>
-            </div>
-          </div>
-        </section>
-
-        <section id="experience" className="scroll-mt-24 border-b border-border py-16 sm:py-20">
-          <div className="mx-auto max-w-7xl px-4 sm:px-8">
-            <SectionHeading
-              number="02"
-              eyebrow="EXPERIENCE"
-              title="Where the work happened."
-              description="Hands-on contributions across early product work, launch preparation, marketplace operations, and international B2B prospecting."
-            />
-
-            <article id="lineark" className="scroll-mt-24 grid gap-5 border-t border-border py-7 md:grid-cols-[minmax(12rem,0.36fr)_minmax(0,0.64fr)] md:gap-10">
-              <div>
-                <p className="font-mono text-xs text-portfolio-teal">JAN – JUL 2026 · INTERNSHIP</p>
-                <h3 className="mt-2 font-display text-xl font-semibold">Business Development Executive</h3>
-                <p className="mt-1 text-sm text-muted-foreground">LINEARK GLOBAL</p>
-                <p className="mt-3 text-xs text-muted-foreground">Seeds &amp; spices import–export</p>
-              </div>
-              <div>
-                <ul className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                  <li className="flex gap-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-portfolio-teal" />Researched prospective buyers with Apollo.io and Volza to support the seeds and spices business.</li>
-                  <li className="flex gap-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-portfolio-teal" />Organized lead records and sales follow-up workflows in Zoho CRM and Zoho Bigin, coordinating prospect activity with Microsoft Teams.</li>
-                </ul>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {['Apollo.io', 'Volza', 'Zoho CRM', 'Zoho Bigin', 'Microsoft Teams'].map((tool) => <span key={tool} className="border border-border px-2 py-1 text-xs text-muted-foreground">{tool}</span>)}
-                </div>
-              </div>
-            </article>
-
-            <article className="grid gap-5 border-t border-border py-7 md:grid-cols-[minmax(12rem,0.36fr)_minmax(0,0.64fr)] md:gap-10">
-              <div>
-                <p className="font-mono text-xs text-portfolio-violet">PRODUCT LAUNCH &amp; OPERATIONS</p>
-                <h3 className="mt-2 font-display text-xl font-semibold">Associate Product Management Intern</h3>
-                <p className="mt-1 text-sm text-muted-foreground">ROZKA · HEALTHY SEED BRAND</p>
-              </div>
-              <div>
-                <ul className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                  <li className="flex gap-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-portfolio-violet" />Supported product planning, manufacturing, branding, packaging, pricing, and go-to-market preparation for chia and pumpkin seed products.</li>
-                  <li className="flex gap-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-portfolio-violet" />Managed marketplace catalog onboarding and seller operations across Amazon, Flipkart, and Blinkit; tracked stock in Odoo Inventory.</li>
-                  <li className="flex gap-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-portfolio-violet" />Supported daily operations and social media with Canva, Buffer, and Notion.</li>
-                </ul>
-              </div>
-            </article>
-          </div>
-        </section>
-
-        <section id="work" className="scroll-mt-24 border-b border-border py-16 sm:py-20">
-          <div className="mx-auto max-w-7xl px-4 sm:px-8">
-            <SectionHeading
-              number="03"
-              eyebrow="SELECTED WORK"
-              title="A launch, and a product strategy."
-              description="Two different kinds of product work: supporting a consumer brand launch from the inside, and shaping strategy for an AI product."
-            />
-
-            <article id="rozka" className="scroll-mt-24 border-y border-border py-8 sm:py-10">
-              <div className="mb-7 grid gap-4 md:grid-cols-[minmax(12rem,0.36fr)_minmax(0,0.64fr)] md:gap-10">
-                <div>
-                  <p className="font-mono text-xs text-portfolio-violet">CASE STUDY 01 · FMCG</p>
-                  <h3 className="mt-2 font-display text-3xl font-semibold">Rozka</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">“Your Daily Crunch”</p>
-                </div>
-                <div>
-                  <p className="text-base leading-relaxed text-muted-foreground">A launch playbook for chia and pumpkin seed products. My role supported work from product planning and brand identity through marketplace onboarding and day-to-day operations.</p>
-                </div>
+                <button
+                  type="button"
+                  onClick={copyEmail}
+                  className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  {emailCopied ? <Check className="h-3.5 w-3.5 text-status-open" /> : <Copy className="h-3.5 w-3.5" />}
+                  {emailCopied ? 'Copied email' : 'Copy email'}
+                </button>
               </div>
 
-              <div className="grid gap-6 sm:grid-cols-[minmax(12rem,0.32fr)_minmax(0,0.68fr)] sm:gap-10">
-                <div role="group" aria-label="Rozka launch stages" className="grid grid-cols-2 gap-2 sm:flex sm:flex-col">
-                  {launchOrder.map((stageId) => {
-                    const stage = launchStages[stageId]
-                    const selected = stageId === launchStage
-                    return (
-                      <Button
-                        key={stageId}
-                        type="button"
-                        variant={selected ? 'default' : 'outline'}
-                        aria-pressed={selected}
-                        className={`justify-start rounded-sm px-3 text-left ${selected ? 'bg-foreground text-background hover:bg-foreground/90' : ''} ${stageId === 'operations' ? 'col-span-2 sm:col-span-1' : ''}`}
-                        onClick={() => setLaunchStage(stageId)}
-                      >
-                        <span className="font-mono text-xs opacity-70">{stage.number}</span>
-                        <span>{stage.label}</span>
-                      </Button>
-                    )
-                  })}
-                </div>
-                <div className="min-h-56 border-l-2 border-portfolio-violet pl-5 sm:pl-7" aria-live="polite">
-                  <p className="font-mono text-xs text-muted-foreground">{activeLaunch.number} / 05 · {activeLaunch.label.toUpperCase()}</p>
-                  <h4 className="mt-3 font-display text-2xl font-semibold">{activeLaunch.title}</h4>
-                  <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">{activeLaunch.description}</p>
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {activeLaunch.proof.map((item) => <span key={item} className="border border-border px-2.5 py-1 text-xs text-foreground">{item}</span>)}
-                  </div>
-                </div>
-              </div>
-            </article>
-
-            <article id="vibedev" className="scroll-mt-24 grid gap-8 border-b border-border py-9 sm:py-10 md:grid-cols-[minmax(12rem,0.36fr)_minmax(0,0.64fr)] md:gap-10">
-              <div>
-                <p className="font-mono text-xs text-portfolio-coral">CASE STUDY 02 · AI PRODUCT</p>
-                <h3 className="mt-2 font-display text-3xl font-semibold">VibeDev</h3>
-                <p className="mt-2 text-sm text-muted-foreground">AI website &amp; app builder</p>
-                <p className="mt-4 text-sm leading-relaxed text-muted-foreground">Co-led product strategy and go-to-market. Defined the roadmap, feature priorities, target audience, and user journeys with engineering; conducted competitor research.</p>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {['Product strategy', 'Feature prioritization', 'GTM'].map((item) => <span key={item} className="border border-border px-2 py-1 text-xs text-muted-foreground">{item}</span>)}
-                </div>
-              </div>
-
-              <div>
-                <div className="mb-3 flex items-center justify-between gap-4">
-                  <p className="font-mono text-xs text-muted-foreground">STRATEGY MAP</p>
-                  <p className="text-xs text-muted-foreground">Portfolio framing, not a release schedule</p>
-                </div>
-                <div role="group" aria-label="VibeDev strategy stages" className="grid grid-cols-3 gap-2">
-                  {roadmapOrder.map((stageId) => (
-                    <Button
-                      key={stageId}
-                      type="button"
-                      variant={roadmapStage === stageId ? 'default' : 'outline'}
-                      aria-pressed={roadmapStage === stageId}
-                      className={`rounded-sm ${roadmapStage === stageId ? 'bg-portfolio-coral text-foreground hover:bg-portfolio-coral/90' : ''}`}
-                      onClick={() => setRoadmapStage(stageId)}
-                    >
-                      {roadmapStages[stageId].label}
-                    </Button>
-                  ))}
-                </div>
-                <div className="mt-3 border border-border p-5 sm:p-6" aria-live="polite">
-                  <p className="font-mono text-xs text-portfolio-coral">{roadmapStages[roadmapStage].label.toUpperCase()}</p>
-                  <h4 className="mt-2 font-display text-xl font-semibold">{activeRoadmap.title}</h4>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{activeRoadmap.description}</p>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {activeRoadmap.work.map((item) => <span key={item} className="bg-secondary px-2.5 py-1 text-xs text-secondary-foreground">{item}</span>)}
-                  </div>
-                </div>
-                <div className="mt-5 border-t border-border pt-4">
-                  <p className="font-mono text-xs text-muted-foreground">AUDIENCE QUESTIONS TO EXPLORE</p>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {['Creators', 'Solopreneurs', 'Developers'].map((audience) => <span key={audience} className="border border-portfolio-teal px-2.5 py-1 text-xs">{audience}</span>)}
-                  </div>
-                </div>
-              </div>
-            </article>
-          </div>
-        </section>
-
-        <section id="toolkit" className="scroll-mt-24 border-b border-border py-16 sm:py-20">
-          <div className="mx-auto max-w-7xl px-4 sm:px-8">
-            <SectionHeading
-              number="04"
-              eyebrow="AI & TOOLKIT"
-              title="Tools are useful when they move the work forward."
-              description="Generative AI has supported research and product documentation; the rest of the toolkit spans product work, commerce operations, content, and analysis."
-            />
-
-            <div className="grid gap-5 border-y border-border py-6 md:grid-cols-3 md:gap-8">
-              <article>
-                <p className="font-mono text-xs text-portfolio-coral">01 · RESEARCH &amp; DOCS</p>
-                <h3 className="mt-2 font-display text-lg font-semibold">Faster first drafts</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Used generative AI tools to support market, competitor, and pricing research, plus product documentation.</p>
-                <p className="mt-3 text-xs text-foreground">ChatGPT · Claude · Gemini</p>
-              </article>
-              <article className="border-t border-border pt-5 md:border-l md:border-t-0 md:pt-0 md:pl-7">
-                <p className="font-mono text-xs text-portfolio-violet">02 · VISUAL CONCEPTS</p>
-                <h3 className="mt-2 font-display text-lg font-semibold">AI video generation</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Higgsfield is part of my toolkit for AI-generated video concepts and visual exploration.</p>
-                <p className="mt-3 text-xs text-foreground">Higgsfield · Canva</p>
-              </article>
-              <article className="border-t border-border pt-5 md:border-l md:border-t-0 md:pt-0 md:pl-7">
-                <p className="font-mono text-xs text-portfolio-teal">03 · PRODUCT &amp; ANALYSIS</p>
-                <h3 className="mt-2 font-display text-lg font-semibold">Build-aware collaboration</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">A Computer Science background pairs with product collaboration, documentation, and analytical tools.</p>
-                <p className="mt-3 text-xs text-foreground">Cursor · GitHub Copilot · Excel · Tableau</p>
-              </article>
-            </div>
-
-            <div className="mt-10 grid gap-8 md:grid-cols-3">
-              {skillGroups.map((group, index) => (
-                <div key={group.title} className={index > 0 ? 'border-t border-border pt-5 md:border-l md:border-t-0 md:pt-0 md:pl-7' : ''}>
-                  <h3 className="font-display text-lg font-semibold">{group.title}</h3>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {group.skills.map((skill) => <span key={skill} className="border border-border px-2.5 py-1 text-xs text-muted-foreground">{skill}</span>)}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-5 text-sm text-muted-foreground">
-              <Sparkles className="h-4 w-4 text-portfolio-violet" aria-hidden="true" />
-              <span>Collaboration strengths:</span>
-              <span className="text-foreground">communication</span>
-              <span>·</span><span className="text-foreground">ownership</span>
-              <span>·</span><span className="text-foreground">adaptability</span>
-              <span>·</span><span className="text-foreground">problem-solving</span>
-            </div>
-          </div>
-        </section>
-
-        <section id="education" className="scroll-mt-24 border-b border-border py-16 sm:py-20">
-          <div className="mx-auto max-w-7xl px-4 sm:px-8">
-            <SectionHeading number="05" eyebrow="EDUCATION" title="A technical foundation, a practical path." />
-            <div className="grid gap-0 border-y border-border md:grid-cols-2">
-              <article className="py-6 md:pr-8">
-                <p className="font-mono text-xs text-portfolio-coral">JUNE 2026</p>
-                <h3 className="mt-2 font-display text-xl font-semibold">Bachelor of Technology</h3>
-                <p className="mt-1 text-sm text-muted-foreground">Computer Science · Indrashil University</p>
-                <p className="mt-3 text-sm">CGPA 7.0</p>
-              </article>
-              <article className="border-t border-border py-6 md:border-l md:border-t-0 md:pl-8">
-                <p className="font-mono text-xs text-portfolio-violet">2023</p>
-                <h3 className="mt-2 font-display text-xl font-semibold">Diploma</h3>
-                <p className="mt-1 text-sm text-muted-foreground">Civil Engineering · Dr. BBA Polytechnic, Karad</p>
-                <p className="mt-3 text-sm">CGPA 6.63</p>
-              </article>
-            </div>
-          </div>
-        </section>
-
-        <section id="documents" className="scroll-mt-24 border-b border-border py-16 sm:py-20">
-          <div className="mx-auto max-w-7xl px-4 sm:px-8">
-            <SectionHeading
-              number="06"
-              eyebrow="DOCUMENTS"
-              title="Lineark Global internship offer letters."
-              description="Open a letter for a readable preview, or download the original image."
-            />
-            <div className="grid gap-0 border-y border-border md:grid-cols-2">
-              {offerLetters.map((offer, index) => (
-                <article key={offer.id} className={index === 1 ? 'border-t border-border py-6 md:border-l md:border-t-0 md:pl-8' : 'py-6 md:pr-8'}>
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <p className="font-mono text-xs text-portfolio-teal">LINEARK GLOBAL · OFFER LETTER</p>
-                      <h3 className="mt-2 font-display text-xl font-semibold">{offer.title}</h3>
-                      <p className="mt-2 text-sm text-muted-foreground">{offer.term}</p>
-                    </div>
-                    <FileText className="mt-1 h-5 w-5 shrink-0 text-portfolio-violet" aria-hidden="true" />
-                  </div>
-                  <div className="mt-5 flex flex-wrap gap-3">
-                    <Button type="button" variant="outline" className="rounded-sm" onClick={() => setOpenOfferId(offer.id)}>
-                      View offer letter<ArrowUpRight aria-hidden="true" />
-                    </Button>
-                    <Button asChild variant="ghost" className="rounded-sm">
-                      <a href={offer.image} download={`${offer.id}-internship-offer-letter.jpeg`}><Download aria-hidden="true" />Download</a>
-                    </Button>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="contact" className="scroll-mt-24 py-16 sm:py-20">
-          <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-8 md:grid-cols-[minmax(0,0.8fr)_minmax(18rem,0.6fr)] md:items-end">
-            <div>
-              <p className="mb-4 font-mono text-xs text-portfolio-coral">07 · CONTACT</p>
-              <h2 className="font-display text-4xl font-semibold leading-tight sm:text-5xl">Let’s make useful work happen.</h2>
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">For product, e-commerce, and business development opportunities, reach out directly.</p>
-            </div>
-            <div className="grid gap-3">
-              <a className="flex items-center justify-between border-y border-border py-4 text-sm font-medium hover:text-portfolio-violet" href="mailto:omrajput8079@gmail.com">
-                <span className="flex items-center gap-3"><Mail className="h-4 w-4 text-portfolio-coral" aria-hidden="true" />omrajput8079@gmail.com</span><ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-              <a className="flex items-center justify-between border-b border-border py-4 text-sm font-medium hover:text-portfolio-violet" href="tel:+917778052092">
-                <span className="flex items-center gap-3"><Phone className="h-4 w-4 text-portfolio-teal" aria-hidden="true" />+91 77780 52092</span><ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-              <a className="flex items-center justify-between border-b border-border py-4 text-sm font-medium hover:text-portfolio-violet" href="https://www.linkedin.com/in/om-rajput" target="_blank" rel="noreferrer">
-                <span className="flex items-center gap-3"><Linkedin className="h-4 w-4 text-portfolio-violet" aria-hidden="true" />LinkedIn</span><ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <footer className="border-t border-border px-4 py-5 text-sm text-muted-foreground sm:px-8">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-          <span>Om Rajput · Gandhinagar, Gujarat, India</span>
-          <span className="font-mono text-xs">PRODUCT · OPERATIONS · GTM</span>
-        </div>
-      </footer>
-
-      <aside aria-label="Recruiter shortcuts" className="fixed inset-x-0 bottom-0 z-50 px-3 pb-3">
-        <div className="mx-auto flex w-fit max-w-full items-center gap-1 rounded-sm border border-border bg-background p-1.5 shadow-lg">
-          <Button asChild variant="ghost" className="h-10 w-10 rounded-sm p-0 sm:w-auto sm:px-3" aria-label="Download résumé" title="Download résumé">
-            <a href={resumeUrl} download="Om-Rajput-Resume.pdf"><Download aria-hidden="true" /><span className="sr-only sm:not-sr-only">Résumé</span></a>
-          </Button>
-          <Button type="button" variant="ghost" className="h-10 w-10 rounded-sm p-0 sm:w-auto sm:px-3" aria-label={emailCopied ? 'Email copied' : 'Copy email address'} title={emailCopied ? 'Email copied' : 'Copy email address'} onClick={copyEmail}>
-            {emailCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}<span className="sr-only sm:not-sr-only">{emailCopied ? 'Copied' : 'Email'}</span>
-          </Button>
-          <Button type="button" variant="ghost" className="h-10 w-10 rounded-sm p-0 sm:w-auto sm:px-3" aria-label="View Lineark offer letters" title="View offer letters" onClick={() => setOpenOfferId('apm')}>
-            <FileText aria-hidden="true" /><span className="sr-only sm:not-sr-only">Letters</span>
-          </Button>
-          <Button asChild variant="ghost" className="h-10 w-10 rounded-sm p-0 sm:w-auto sm:px-3" aria-label="Message Om on WhatsApp" title="WhatsApp">
-            <a href="https://wa.me/917778052092" target="_blank" rel="noreferrer"><Phone aria-hidden="true" /><span className="sr-only sm:not-sr-only">WhatsApp</span></a>
-          </Button>
-          <span className="sr-only" aria-live="polite">{emailCopied ? 'Email address copied' : ''}</span>
-        </div>
-      </aside>
-
-      {activeOffer && (
-        <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-foreground/70 px-3 py-5 sm:px-6"
-          role="presentation"
-          onClick={() => setOpenOfferId(null)}
-        >
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="offer-dialog-title"
-            className="flex max-h-full w-full max-w-4xl flex-col overflow-hidden border border-border bg-background shadow-2xl"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="flex items-center justify-between gap-4 border-b border-border px-4 py-3 sm:px-6">
-              <div>
-                <p className="font-mono text-xs text-muted-foreground">LINEARK GLOBAL · OFFER LETTER</p>
-                <h2 id="offer-dialog-title" className="mt-1 font-display text-lg font-semibold">{activeOffer.title}</h2>
-              </div>
-              <Button type="button" variant="outline" size="icon" className="shrink-0 rounded-sm" aria-label="Close offer letter preview" onClick={() => setOpenOfferId(null)}>
-                <X aria-hidden="true" />
-              </Button>
-            </div>
-            <div className="flex min-h-0 justify-center overflow-auto bg-secondary p-3 sm:p-5">
-              <img src={activeOffer.image} alt={activeOffer.alt} className="h-auto max-h-[68vh] w-auto max-w-full object-contain" />
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 sm:px-6">
-              <span className="text-sm text-muted-foreground">{activeOffer.term}</span>
-              <div className="flex gap-2">
-                <Button asChild variant="outline" className="rounded-sm">
-                  <a href={activeOffer.image} target="_blank" rel="noreferrer"><ExternalLink aria-hidden="true" />Open original</a>
-                </Button>
-                <Button asChild className="rounded-sm">
-                  <a href={activeOffer.image} download={`${activeOffer.id}-internship-offer-letter.jpeg`}><Download aria-hidden="true" />Download</a>
-                </Button>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={openCvView}
+                  className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                >
+                  Save my CV as PDF
+                </button>
+                <a
+                  href={resumeUrl}
+                  download="Om-Rajput-Resume.pdf"
+                  className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
+                >
+                  <Download className="h-4 w-4" />
+                  Download PDF
+                </a>
+                <a
+                  href="mailto:omrajput8079@gmail.com"
+                  className="inline-flex items-center gap-2 rounded-full border border-border bg-transparent px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
+                >
+                  Email me
+                </a>
               </div>
             </div>
           </section>
+
+          {/* The Sheet Section (signature Present A4 CV stage with crop marks) */}
+          <section className="border-b border-border py-16 md:py-24">
+            <div className="mx-auto grid max-w-[1280px] items-center gap-12 px-5 sm:px-8 lg:grid-cols-[320px_1fr] lg:px-12">
+              <div>
+                <p className="font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground">CV</p>
+                <h2 className="mt-3 font-display text-3xl font-semibold leading-[1.1] tracking-[-0.02em] text-foreground">
+                  Your CV, from the same data
+                </h2>
+                <p className="mt-3 text-base leading-relaxed text-secondary-ink">
+                  Everything above and below prints cleanly on A4. Open the printable sheet or download the PDF directly.
+                </p>
+                <div className="mt-6 flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={handlePrintCv}
+                    className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                  >
+                    Save as PDF
+                  </button>
+                  <span className="font-mono text-xs text-muted-foreground">A4 · print or PDF</span>
+                </div>
+              </div>
+
+              <div className="flex justify-center">
+                <div
+                  onClick={openCvView}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') openCvView()
+                  }}
+                  aria-label="Open full CV sheet"
+                  className="group relative w-full max-w-[540px] cursor-pointer p-5 transition-transform duration-300 hover:-translate-y-1 sm:p-8"
+                >
+                  {/* Architectural crop marks */}
+                  <span className="pointer-events-none absolute left-0 top-0 h-5 w-5 border-l border-t border-muted-foreground/60" />
+                  <span className="pointer-events-none absolute right-0 top-0 h-5 w-5 border-r border-t border-muted-foreground/60" />
+                  <span className="pointer-events-none absolute bottom-0 left-0 h-5 w-5 border-b border-l border-muted-foreground/60" />
+                  <span className="pointer-events-none absolute bottom-0 right-0 h-5 w-5 border-b border-r border-muted-foreground/60" />
+
+                  <div className="border border-border bg-card p-6 shadow-sm transition-shadow group-hover:shadow-md sm:p-8">
+                    <CvSheetContent compact />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Selected Work */}
+          <section id="work" className="border-b border-border py-16 md:py-24">
+            <div className="mx-auto max-w-[1280px] px-5 sm:px-8 md:px-12">
+              <div className="grid gap-4 md:grid-cols-[280px_1fr] md:gap-10">
+                <p className="font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground">
+                  Selected work
+                </p>
+                <div>
+                  <h2 className="font-display text-3xl font-semibold leading-[1.1] tracking-[-0.02em] text-foreground">
+                    Case notes
+                  </h2>
+                  <p className="mt-2.5 text-base text-secondary-ink">
+                    What the problem was, what I did, and what changed.
+                  </p>
+
+                  <div className="mt-10 grid gap-6 md:grid-cols-2">
+                    {caseNotes.map((note) => (
+                      <button
+                        key={note.id}
+                        type="button"
+                        onClick={() => setActiveCaseId(note.id)}
+                        className="group flex flex-col justify-between border border-border bg-card p-6 text-left transition-colors hover:border-foreground/40"
+                      >
+                        <div>
+                          <p className="font-mono text-xs text-muted-foreground">
+                            {note.year} · {note.organisation}
+                          </p>
+                          <h3 className="mt-3 font-display text-xl font-semibold leading-[1.3] tracking-[-0.01em] text-foreground group-hover:underline group-hover:underline-offset-4">
+                            {note.title}
+                          </h3>
+                          <p className="mt-2.5 text-sm leading-relaxed text-secondary-ink">
+                            {note.summary}
+                          </p>
+                        </div>
+                        <div className="mt-6 flex items-center justify-between border-t border-border pt-4 font-mono text-xs text-muted-foreground">
+                          <span>{note.role}</span>
+                          <span className="inline-flex items-center gap-1 text-foreground">
+                            Read case note
+                            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                          </span>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Experience */}
+          <section id="experience" className="border-b border-border py-16 md:py-24">
+            <div className="mx-auto max-w-[1280px] px-5 sm:px-8 md:px-12">
+              <div className="grid gap-4 md:grid-cols-[280px_1fr] md:gap-10">
+                <p className="font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground">
+                  Experience
+                </p>
+                <h2 className="font-display text-3xl font-semibold leading-[1.1] tracking-[-0.02em] text-foreground">
+                  Where I’ve worked
+                </h2>
+              </div>
+
+              <div className="mt-10 divide-y divide-border border-t border-border">
+                {experienceItems.map((item) => (
+                  <div key={item.id} className="grid gap-4 py-8 md:grid-cols-[280px_1fr] md:gap-10">
+                    <div className="space-y-1 font-mono text-xs text-muted-foreground">
+                      <p className="text-foreground">{item.dates}</p>
+                      <p>{item.place}</p>
+                    </div>
+                    <div>
+                      <h3 className="font-display text-xl font-semibold tracking-[-0.01em] text-foreground">
+                        {item.role}
+                      </h3>
+                      <p className="mt-0.5 text-sm font-medium text-secondary-ink">
+                        {item.organisation} · {item.summary}
+                      </p>
+                      <ul className="mt-4 list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-secondary-ink">
+                        {item.highlights.map((bullet) => (
+                          <li key={bullet}>{bullet}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Education */}
+          <section id="education" className="border-b border-border py-16 md:py-24">
+            <div className="mx-auto max-w-[1280px] px-5 sm:px-8 md:px-12">
+              <div className="grid gap-4 md:grid-cols-[280px_1fr] md:gap-10">
+                <p className="font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground">
+                  Education
+                </p>
+                <h2 className="font-display text-3xl font-semibold leading-[1.1] tracking-[-0.02em] text-foreground">
+                  Education
+                </h2>
+              </div>
+
+              <div className="mt-10 divide-y divide-border border-t border-border">
+                {educationItems.map((edu) => (
+                  <div key={edu.id} className="grid gap-4 py-7 md:grid-cols-[280px_1fr] md:gap-10">
+                    <div className="space-y-1 font-mono text-xs text-muted-foreground">
+                      <p className="text-foreground">{edu.year}</p>
+                      <p>{edu.place}</p>
+                    </div>
+                    <div>
+                      <h3 className="font-display text-xl font-semibold tracking-[-0.01em] text-foreground">
+                        {edu.degree}
+                      </h3>
+                      <p className="mt-0.5 text-sm font-medium text-secondary-ink">{edu.institution}</p>
+                      <p className="mt-2 text-[15px] text-secondary-ink">{edu.details}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Documents / Offer Letters */}
+          <section id="documents" className="border-b border-border py-16 md:py-24">
+            <div className="mx-auto max-w-[1280px] px-5 sm:px-8 md:px-12">
+              <div className="grid gap-4 md:grid-cols-[280px_1fr] md:gap-10">
+                <p className="font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground">
+                  Documents
+                </p>
+                <div>
+                  <h2 className="font-display text-3xl font-semibold leading-[1.1] tracking-[-0.02em] text-foreground">
+                    Lineark Global internship offer letters
+                  </h2>
+                  <p className="mt-2.5 text-base text-secondary-ink">
+                    Open a letter for a full preview, or download the original scan.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-10 divide-y divide-border border-t border-border">
+                {offerLetters.map((offer) => (
+                  <div key={offer.id} className="grid items-center gap-4 py-7 md:grid-cols-[280px_1fr] md:gap-10">
+                    <div className="space-y-1 font-mono text-xs text-muted-foreground">
+                      <p className="text-foreground">{offer.term}</p>
+                      <p>{offer.organisation}</p>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div className="flex items-center gap-3">
+                        <FileText className="h-5 w-5 text-muted-foreground" />
+                        <h3 className="font-display text-lg font-semibold text-foreground">{offer.title}</h3>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => setActiveOfferId(offer.id)}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-secondary"
+                        >
+                          View letter
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </button>
+                        <a
+                          href={offer.image}
+                          download={`${offer.id}-internship-offer-letter.jpeg`}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-transparent px-4 py-1.5 text-xs font-semibold text-secondary-ink transition-colors hover:bg-secondary hover:text-foreground"
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                          Download
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Skills */}
+          <section id="skills" className="border-b border-border py-16 md:py-24">
+            <div className="mx-auto max-w-[1280px] px-5 sm:px-8 md:px-12">
+              <div className="grid gap-4 md:grid-cols-[280px_1fr] md:gap-10">
+                <p className="font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground">
+                  Skills
+                </p>
+                <h2 className="font-display text-3xl font-semibold leading-[1.1] tracking-[-0.02em] text-foreground">
+                  What I bring
+                </h2>
+              </div>
+
+              <div className="mt-10 divide-y divide-border border-t border-border">
+                <div className="grid gap-4 py-7 md:grid-cols-[280px_1fr] md:gap-10">
+                  <div className="flex items-center gap-2.5 text-sm font-semibold text-foreground">
+                    <Lightbulb className="h-4 w-4 text-muted-foreground" />
+                    Skills
+                  </div>
+                  <p className="text-[15px] leading-relaxed text-secondary-ink">{skillsLine}</p>
+                </div>
+
+                <div className="grid gap-4 py-7 md:grid-cols-[280px_1fr] md:gap-10">
+                  <div className="flex items-center gap-2.5 text-sm font-semibold text-foreground">
+                    <Wrench className="h-4 w-4 text-muted-foreground" />
+                    Tools
+                  </div>
+                  <div className="space-y-4">
+                    <p className="text-[15px] leading-relaxed text-secondary-ink">{toolsLine}</p>
+                    <div className="flex flex-wrap gap-2">
+                      {['Apollo.io', 'Volza', 'Zoho CRM', 'Amazon Seller Central', 'Flipkart', 'Blinkit', 'Odoo', 'Notion', 'Canva', 'ChatGPT', 'Claude', 'Gemini', 'Cursor'].map((tool) => (
+                        <span
+                          key={tool}
+                          className="rounded-sm border border-border bg-card px-2.5 py-1 font-mono text-[11px] text-secondary-ink"
+                        >
+                          {tool}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid gap-4 py-7 md:grid-cols-[280px_1fr] md:gap-10">
+                  <div className="flex items-center gap-2.5 text-sm font-semibold text-foreground">
+                    <Globe className="h-4 w-4 text-muted-foreground" />
+                    Languages
+                  </div>
+                  <p className="text-[15px] leading-relaxed text-secondary-ink">{languagesLine}</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Contact */}
+          <section id="contact" className="border-b border-border py-16 md:py-24">
+            <div className="mx-auto max-w-[1280px] px-5 sm:px-8 md:px-12">
+              <div className="grid gap-4 md:grid-cols-[280px_1fr] md:gap-10">
+                <p className="font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground">
+                  Contact
+                </p>
+                <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+                  <div>
+                    <h2 className="font-display text-3xl font-semibold leading-[1.1] tracking-[-0.02em] text-foreground">
+                      Say hello
+                    </h2>
+                    <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-base">
+                      <a
+                        href="mailto:omrajput8079@gmail.com"
+                        className="font-semibold text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+                      >
+                        omrajput8079@gmail.com
+                      </a>
+                      <a
+                        href="https://www.linkedin.com/in/om-rajput"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-secondary-ink underline decoration-border underline-offset-4 hover:text-foreground"
+                      >
+                        LinkedIn
+                      </a>
+                      <a
+                        href="tel:+917778052092"
+                        className="font-mono text-sm text-secondary-ink hover:text-foreground"
+                      >
+                        +91 77780 52092
+                      </a>
+                    </div>
+                    <p className="mt-2 font-mono text-xs text-muted-foreground">
+                      Gandhinagar · replies in two working days
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setMessageOpen(true)}
+                    className="inline-flex shrink-0 items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                  >
+                    Write a message
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+      )}
+
+      {/* Footer */}
+      <footer className="no-print py-12">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 md:px-12">
+          <div className="flex flex-col justify-between gap-8 sm:flex-row sm:items-start">
+            <div>
+              <p className="font-display text-lg font-semibold text-foreground">Om Rajput</p>
+              <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-secondary-ink">
+                <a href="mailto:omrajput8079@gmail.com" className="underline underline-offset-4 hover:text-foreground">
+                  omrajput8079@gmail.com
+                </a>
+                <a
+                  href="https://www.linkedin.com/in/om-rajput"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline underline-offset-4 hover:text-foreground"
+                >
+                  LinkedIn
+                </a>
+              </div>
+            </div>
+
+            <div className="flex flex-col items-start gap-2 sm:items-end">
+              <button
+                type="button"
+                onClick={openCvView}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground hover:opacity-75"
+              >
+                Save my CV as PDF
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setPrivacyOpen(true)}
+                className="text-sm text-secondary-ink underline underline-offset-4 hover:text-foreground"
+              >
+                Privacy
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6 font-mono text-xs text-muted-foreground">
+            <span>© 2026 Om Rajput</span>
+            <span>{localTime} in Gandhinagar</span>
+          </div>
+        </div>
+      </footer>
+
+      {/* Case Note Modal */}
+      {activeCase && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+          onClick={() => setActiveCaseId(null)}
+        >
+          <div
+            className="max-h-[90vh] w-full max-w-3xl overflow-y-auto border border-border bg-card p-6 text-foreground shadow-xl sm:p-10"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-border pb-5">
+              <div>
+                <p className="font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground">
+                  Case Note · {activeCase.organisation} · {activeCase.year}
+                </p>
+                <h2 className="mt-2 font-display text-2xl font-bold leading-tight tracking-[-0.02em] sm:text-3xl">
+                  {activeCase.title}
+                </h2>
+                <p className="mt-2 text-base text-secondary-ink">{activeCase.summary}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveCaseId(null)}
+                aria-label="Close case note"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border hover:bg-secondary"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-6 space-y-6 text-[15px] leading-relaxed">
+              <div>
+                <h3 className="font-display text-lg font-semibold text-foreground">The problem</h3>
+                <p className="mt-1.5 text-secondary-ink">{activeCase.problem}</p>
+              </div>
+
+              <div>
+                <h3 className="font-display text-lg font-semibold text-foreground">What I did</h3>
+                <ul className="mt-2 list-disc space-y-1.5 pl-5 text-secondary-ink">
+                  {activeCase.did.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+
+              {activeCase.id === 'rozka' && (
+                <div className="border border-border bg-background p-4">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground">
+                    Launch stages
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {(Object.keys(rozkaStages) as LaunchStage[]).map((stageKey) => (
+                      <button
+                        key={stageKey}
+                        type="button"
+                        onClick={() => setLaunchStage(stageKey)}
+                        className={`rounded-full px-3 py-1 font-mono text-xs transition-colors ${
+                          launchStage === stageKey
+                            ? 'bg-primary text-primary-foreground'
+                            : 'border border-border bg-card text-secondary-ink hover:text-foreground'
+                        }`}
+                      >
+                        {rozkaStages[stageKey].label}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mt-3 text-sm text-foreground">{rozkaStages[launchStage].summary}</p>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    {rozkaStages[launchStage].artifacts.map((artifact) => (
+                      <span key={artifact} className="rounded-sm border border-border bg-card px-2 py-0.5 font-mono text-[11px] text-secondary-ink">
+                        {artifact}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {activeCase.id === 'vibedev' && (
+                <div className="border border-border bg-background p-4">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground">
+                    Strategy roadmap
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {(Object.keys(vibedevRoadmap) as RoadmapStage[]).map((stageKey) => (
+                      <button
+                        key={stageKey}
+                        type="button"
+                        onClick={() => setRoadmapStage(stageKey)}
+                        className={`rounded-full px-3 py-1 font-mono text-xs transition-colors ${
+                          roadmapStage === stageKey
+                            ? 'bg-primary text-primary-foreground'
+                            : 'border border-border bg-card text-secondary-ink hover:text-foreground'
+                        }`}
+                      >
+                        {vibedevRoadmap[stageKey].label}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mt-3 text-sm font-semibold text-foreground">{vibedevRoadmap[roadmapStage].title}</p>
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-secondary-ink">
+                    {vibedevRoadmap[roadmapStage].points.map((pt) => (
+                      <li key={pt}>{pt}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div>
+                <h3 className="font-display text-lg font-semibold text-foreground">What changed</h3>
+                <p className="mt-1.5 text-secondary-ink">{activeCase.changed}</p>
+              </div>
+
+              <div>
+                <h3 className="font-display text-lg font-semibold text-foreground">What I’d do differently</h3>
+                <p className="mt-1.5 text-secondary-ink">{activeCase.differently}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Offer Letter Modal */}
+      {activeOffer && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          onClick={() => setActiveOfferId(null)}
+        >
+          <div
+            className="max-h-[92vh] w-full max-w-2xl overflow-y-auto border border-border bg-card p-5 text-foreground shadow-xl sm:p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-border pb-4">
+              <div>
+                <p className="font-mono text-xs text-muted-foreground">
+                  {activeOffer.organisation} · {activeOffer.term}
+                </p>
+                <h2 className="mt-1 font-display text-lg font-semibold">{activeOffer.title}</h2>
+              </div>
+              <div className="flex items-center gap-2">
+                <a
+                  href={activeOffer.image}
+                  download={`${activeOffer.id}-internship-offer-letter.jpeg`}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-semibold hover:bg-secondary"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Download
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setActiveOfferId(null)}
+                  aria-label="Close offer letter"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border hover:bg-secondary"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+            <div className="mt-4 flex justify-center bg-background p-2">
+              <img
+                src={activeOffer.image}
+                alt={activeOffer.alt}
+                className="max-h-[72vh] w-auto object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Write a Message Modal */}
+      {messageOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+          onClick={() => setMessageOpen(false)}
+        >
+          <div
+            className="w-full max-w-lg border border-border bg-card p-6 text-foreground shadow-xl sm:p-8"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-border pb-4">
+              <h2 className="font-display text-xl font-semibold">Write a message</h2>
+              <button
+                type="button"
+                onClick={() => setMessageOpen(false)}
+                aria-label="Close message dialog"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border hover:bg-secondary"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <p className="mt-3 text-sm text-secondary-ink">
+              I reply within two working days. If it’s about a role, a link to the job ad helps.
+            </p>
+            <form onSubmit={handleMessageSubmit} className="mt-5 space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block space-y-1.5 text-xs font-medium text-secondary-ink">
+                  <span>Name</span>
+                  <input
+                    type="text"
+                    required
+                    value={msgName}
+                    onChange={(e) => setMsgName(e.target.value)}
+                    placeholder="Your name"
+                    className="w-full border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-foreground focus:outline-none"
+                  />
+                </label>
+                <label className="block space-y-1.5 text-xs font-medium text-secondary-ink">
+                  <span>Email</span>
+                  <input
+                    type="email"
+                    required
+                    value={msgEmail}
+                    onChange={(e) => setMsgEmail(e.target.value)}
+                    placeholder="you@company.com"
+                    className="w-full border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-foreground focus:outline-none"
+                  />
+                </label>
+              </div>
+              <label className="block space-y-1.5 text-xs font-medium text-secondary-ink">
+                <span>Company (optional)</span>
+                <input
+                  type="text"
+                  value={msgCompany}
+                  onChange={(e) => setMsgCompany(e.target.value)}
+                  placeholder="Company name"
+                  className="w-full border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-foreground focus:outline-none"
+                />
+              </label>
+              <label className="block space-y-1.5 text-xs font-medium text-secondary-ink">
+                <span>Message</span>
+                <textarea
+                  required
+                  rows={4}
+                  value={msgBody}
+                  onChange={(e) => setMsgBody(e.target.value)}
+                  placeholder="Tell me about the role or project..."
+                  className="w-full border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-foreground focus:outline-none"
+                />
+              </label>
+              <p className="font-mono text-[11px] text-muted-foreground">
+                Opens your email client addressed to omrajput8079@gmail.com.
+              </p>
+              <button
+                type="submit"
+                className="w-full rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+              >
+                Send message
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Privacy Modal */}
+      {privacyOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+          onClick={() => setPrivacyOpen(false)}
+        >
+          <div
+            className="w-full max-w-lg border border-border bg-card p-6 text-foreground shadow-xl sm:p-8"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-border pb-4">
+              <h2 className="font-display text-xl font-semibold">Privacy</h2>
+              <button
+                type="button"
+                onClick={() => setPrivacyOpen(false)}
+                aria-label="Close privacy notice"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border hover:bg-secondary"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="mt-4 space-y-4 text-sm leading-relaxed text-secondary-ink">
+              <div>
+                <h3 className="font-semibold text-foreground">Who I am</h3>
+                <p>This is the personal website of Om Rajput, Gandhinagar, India. Email: omrajput8079@gmail.com.</p>
+              </div>
+              <div>
+                <h3 className="font-semibold text-foreground">What I collect</h3>
+                <p>This static portfolio uses no analytics or advertising cookies. If you email me, I use your details only to reply to you.</p>
+              </div>
+              <div>
+                <h3 className="font-semibold text-foreground">Your rights</h3>
+                <p>You can email omrajput8079@gmail.com at any time to request correction or deletion of correspondence.</p>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>
