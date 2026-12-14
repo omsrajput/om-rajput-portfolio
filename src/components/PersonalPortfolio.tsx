@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { AnimatePresence, MotionConfig, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+
+const easeOutExpo = [0.22, 1, 0.36, 1] as const
 import {
   ArrowLeft,
   ArrowRight,
@@ -400,9 +402,10 @@ export function PersonalPortfolio() {
     target: sheetSectionRef,
     offset: ['start end', 'center center'],
   })
-  const sheetScale = useTransform(sheetProgress, [0, 1], [0.93, 1])
-  const sheetY = useTransform(sheetProgress, [0, 1], [28, 0])
-  const cropScale = useTransform(sheetProgress, [0, 1], [1.04, 1])
+  const sheetScale = useTransform(sheetProgress, [0, 1], [0.88, 1])
+  const sheetY = useTransform(sheetProgress, [0, 1], [48, 0])
+  const sheetOpacity = useTransform(sheetProgress, [0, 0.45, 1], [0.65, 0.95, 1])
+  const cropScale = useTransform(sheetProgress, [0, 1], [1.08, 1])
 
   const activeCase = useMemo(
     () => caseNotes.find((note) => note.id === activeCaseId) ?? null,
@@ -537,6 +540,7 @@ export function PersonalPortfolio() {
   }
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-background text-foreground">
       <header className="no-print sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-5 sm:px-8 md:px-12">
@@ -576,7 +580,7 @@ export function PersonalPortfolio() {
 
           <div className="flex items-center gap-2.5">
             <span className="hidden items-center gap-2 rounded-full border border-border bg-card px-3 py-1 font-mono text-xs text-foreground sm:inline-flex">
-              <span className="h-2 w-2 rounded-full bg-status-open" />
+              <span className="h-2 w-2 animate-pulse rounded-full bg-status-open" />
               Available now
             </span>
             <button
@@ -599,9 +603,16 @@ export function PersonalPortfolio() {
           </div>
         </div>
 
+        <AnimatePresence>
         {mobileMenuOpen && (
-          <div className="border-t border-border bg-background px-5 py-4 md:hidden">
-            <div className="flex flex-col gap-3">
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.25, ease: easeOutExpo }}
+            className="overflow-hidden border-t border-border bg-background px-5 md:hidden"
+          >
+            <div className="flex flex-col gap-3 py-4">
               <button type="button" onClick={() => navigateHomeSection('work')} className="text-left text-base text-foreground">
                 Work
               </button>
@@ -619,7 +630,7 @@ export function PersonalPortfolio() {
               </button>
               <div className="mt-2 flex items-center justify-between border-t border-border pt-3">
                 <span className="inline-flex items-center gap-2 font-mono text-xs text-foreground">
-                  <span className="h-2 w-2 rounded-full bg-status-open" />
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-status-open" />
                   Available now
                 </span>
                 <a href="mailto:omrajput8079@gmail.com" className="font-mono text-xs underline underline-offset-4">
@@ -627,12 +638,21 @@ export function PersonalPortfolio() {
                 </a>
               </div>
             </div>
-          </div>
+          </motion.div>
         )}
+        </AnimatePresence>
       </header>
 
+      <AnimatePresence mode="wait">
       {view === 'cv' ? (
-        <main className="mx-auto max-w-[1280px] px-5 py-12 sm:px-8 md:px-12 md:py-16">
+        <motion.main
+          key="cv-view"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.3, ease: easeOutExpo }}
+          className="mx-auto max-w-[1280px] px-5 py-12 sm:px-8 md:px-12 md:py-16"
+        >
           <div className="no-print mb-10 grid gap-6 md:grid-cols-[280px_1fr] md:gap-10">
             <div className="font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground">CV</div>
             <div className="space-y-5">
@@ -674,33 +694,65 @@ export function PersonalPortfolio() {
               <CvSheetContent />
             </article>
           </div>
-        </main>
+        </motion.main>
       ) : (
-        <main id="top">
+        <motion.main
+          key="home-view"
+          id="top"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25 }}
+        >
           {/* Hero */}
           <section className="border-b border-border">
             <div className="mx-auto max-w-[1280px] px-5 pb-16 pt-12 sm:px-8 md:px-12 md:pb-24 md:pt-16">
-              <p className="font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground">
+              <motion.p
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: 0.04, ease: easeOutExpo }}
+                className="font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground"
+              >
                 PRODUCT &amp; BUSINESS DEVELOPMENT · GANDHINAGAR, INDIA
-              </p>
-              <h1 className="mt-4 font-display text-[clamp(3.75rem,14vw,12rem)] font-bold leading-[0.88] tracking-[-0.045em] text-foreground">
+              </motion.p>
+              <motion.h1
+                initial={{ opacity: 0, y: 28 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.1, ease: easeOutExpo }}
+                className="mt-4 font-display text-[clamp(3.75rem,14vw,12rem)] font-bold leading-[0.88] tracking-[-0.045em] text-foreground"
+              >
                 Om Rajput
-              </h1>
+              </motion.h1>
 
-              <div className="mt-7 flex flex-wrap items-center gap-2 font-mono text-xs text-secondary-ink">
+              <motion.div
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: 0.18, ease: easeOutExpo }}
+                className="mt-7 flex flex-wrap items-center gap-2 font-mono text-xs text-secondary-ink"
+              >
                 <span className="inline-flex items-center gap-2 font-medium text-foreground">
-                  <span className="h-2 w-2 rounded-full bg-status-open" />
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-status-open" />
                   Available now
                 </span>
                 <span>·</span>
                 <span>{localTime} in Gandhinagar</span>
-              </div>
+              </motion.div>
 
-              <p className="mt-6 max-w-[760px] text-xl leading-[1.38] tracking-[-0.01em] text-foreground sm:text-2xl md:text-[26px]">
+              <motion.p
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.24, ease: easeOutExpo }}
+                className="mt-6 max-w-[760px] text-xl leading-[1.38] tracking-[-0.01em] text-foreground sm:text-2xl md:text-[26px]"
+              >
                 I’m a product and business development professional in Gandhinagar. I work across FMCG launches, e-commerce operations, B2B lead generation, and AI product strategy—helping bring Rozka’s healthy seed products to market and supporting Lineark Global’s export pipeline.
-              </p>
+              </motion.p>
 
-              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-secondary-ink">
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: 0.3, ease: easeOutExpo }}
+                className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-secondary-ink"
+              >
                 <a
                   href="mailto:omrajput8079@gmail.com"
                   className="underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground"
@@ -724,38 +776,54 @@ export function PersonalPortfolio() {
                   {emailCopied ? <Check className="h-3.5 w-3.5 text-status-open" /> : <Copy className="h-3.5 w-3.5" />}
                   {emailCopied ? 'Copied email' : 'Copy email'}
                 </button>
-              </div>
+              </motion.div>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <button
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: 0.36, ease: easeOutExpo }}
+                className="mt-8 flex flex-wrap items-center gap-3"
+              >
+                <motion.button
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.98 }}
                   type="button"
                   onClick={openCvView}
                   className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
                 >
                   Save my CV as PDF
-                </button>
-                <a
+                </motion.button>
+                <motion.a
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.98 }}
                   href={resumeUrl}
                   download="Om-Rajput-Resume.pdf"
                   className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
                 >
                   <Download className="h-4 w-4" />
                   Download PDF
-                </a>
-                <a
+                </motion.a>
+                <motion.a
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.98 }}
                   href="mailto:omrajput8079@gmail.com"
                   className="inline-flex items-center gap-2 rounded-full border border-border bg-transparent px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
                 >
                   Email me
-                </a>
-              </div>
+                </motion.a>
+              </motion.div>
             </div>
           </section>
 
           {/* The Sheet Section (signature Present A4 CV stage with scroll-linked crop marks) */}
           <section id="cv-preview" ref={sheetSectionRef} className="border-b border-border py-16 md:py-24">
             <div className="mx-auto grid max-w-[1280px] items-center gap-12 px-5 sm:px-8 lg:grid-cols-[320px_1fr] lg:px-12">
-              <div>
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.5, ease: easeOutExpo }}
+              >
                 <p className="font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground">CV</p>
                 <h2 className="mt-3 font-display text-3xl font-semibold leading-[1.1] tracking-[-0.02em] text-foreground">
                   Your CV, from the same data
@@ -764,20 +832,24 @@ export function PersonalPortfolio() {
                   Everything above and below prints cleanly on A4. Open the printable sheet or download the PDF directly.
                 </p>
                 <div className="mt-6 flex flex-wrap items-center gap-3">
-                  <button
+                  <motion.button
+                    whileHover={{ y: -1 }}
+                    whileTap={{ scale: 0.98 }}
                     type="button"
                     onClick={handlePrintCv}
                     className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
                   >
                     Save as PDF
-                  </button>
+                  </motion.button>
                   <span className="font-mono text-xs text-muted-foreground">A4 · print or PDF</span>
                 </div>
-              </div>
+              </motion.div>
 
               <div className="flex justify-center">
                 <motion.div
-                  style={prefersReducedMotion ? undefined : { scale: sheetScale, y: sheetY }}
+                  style={prefersReducedMotion ? undefined : { scale: sheetScale, y: sheetY, opacity: sheetOpacity }}
+                  whileHover={prefersReducedMotion ? undefined : { y: -4 }}
+                  transition={{ duration: 0.25, ease: easeOutExpo }}
                   onClick={openCvView}
                   role="button"
                   tabIndex={0}
@@ -822,10 +894,16 @@ export function PersonalPortfolio() {
                   </p>
 
                   <div className="mt-10 grid gap-6 md:grid-cols-2">
-                    {caseNotes.map((note) => (
-                      <button
+                    {caseNotes.map((note, idx) => (
+                      <motion.button
                         key={note.id}
                         type="button"
+                        initial={{ opacity: 0, y: 22 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.2 }}
+                        transition={{ duration: 0.45, delay: idx * 0.08, ease: easeOutExpo }}
+                        whileHover={{ y: -4 }}
+                        whileTap={{ scale: 0.99 }}
                         onClick={() => setActiveCaseId(note.id)}
                         className="group flex flex-col justify-between border border-border bg-card p-6 text-left transition-colors hover:border-foreground/40"
                       >
@@ -844,10 +922,10 @@ export function PersonalPortfolio() {
                           <span>{note.role}</span>
                           <span className="inline-flex items-center gap-1 text-foreground">
                             Read case note
-                            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                           </span>
                         </div>
-                      </button>
+                      </motion.button>
                     ))}
                   </div>
                 </div>
@@ -868,8 +946,15 @@ export function PersonalPortfolio() {
               </div>
 
               <div className="mt-10 divide-y divide-border border-t border-border">
-                {experienceItems.map((item) => (
-                  <div key={item.id} className="grid gap-4 py-8 md:grid-cols-[280px_1fr] md:gap-10">
+                {experienceItems.map((item, idx) => (
+                  <motion.div
+                    key={item.id}
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.45, delay: idx * 0.08, ease: easeOutExpo }}
+                    className="grid gap-4 py-8 md:grid-cols-[280px_1fr] md:gap-10"
+                  >
                     <div className="space-y-1 font-mono text-xs text-muted-foreground">
                       <p className="text-foreground">{item.dates}</p>
                       <p>{item.place}</p>
@@ -887,7 +972,7 @@ export function PersonalPortfolio() {
                         ))}
                       </ul>
                     </div>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
             </div>
@@ -906,8 +991,15 @@ export function PersonalPortfolio() {
               </div>
 
               <div className="mt-10 divide-y divide-border border-t border-border">
-                {educationItems.map((edu) => (
-                  <div key={edu.id} className="grid gap-4 py-7 md:grid-cols-[280px_1fr] md:gap-10">
+                {educationItems.map((edu, idx) => (
+                  <motion.div
+                    key={edu.id}
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.45, delay: idx * 0.08, ease: easeOutExpo }}
+                    className="grid gap-4 py-7 md:grid-cols-[280px_1fr] md:gap-10"
+                  >
                     <div className="space-y-1 font-mono text-xs text-muted-foreground">
                       <p className="text-foreground">{edu.year}</p>
                       <p>{edu.place}</p>
@@ -919,7 +1011,7 @@ export function PersonalPortfolio() {
                       <p className="mt-0.5 text-sm font-medium text-secondary-ink">{edu.institution}</p>
                       <p className="mt-2 text-[15px] text-secondary-ink">{edu.details}</p>
                     </div>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
             </div>
@@ -943,8 +1035,15 @@ export function PersonalPortfolio() {
               </div>
 
               <div className="mt-10 divide-y divide-border border-t border-border">
-                {offerLetters.map((offer) => (
-                  <div key={offer.id} className="grid items-center gap-4 py-7 md:grid-cols-[280px_1fr] md:gap-10">
+                {offerLetters.map((offer, idx) => (
+                  <motion.div
+                    key={offer.id}
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.45, delay: idx * 0.08, ease: easeOutExpo }}
+                    className="grid items-center gap-4 py-7 md:grid-cols-[280px_1fr] md:gap-10"
+                  >
                     <div className="space-y-1 font-mono text-xs text-muted-foreground">
                       <p className="text-foreground">{offer.term}</p>
                       <p>{offer.organisation}</p>
@@ -973,7 +1072,7 @@ export function PersonalPortfolio() {
                         </a>
                       </div>
                     </div>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
             </div>
@@ -1006,8 +1105,16 @@ export function PersonalPortfolio() {
                     Tools
                   </div>
                   <div className="grid gap-4 md:grid-cols-3">
-                    {toolCategories.map((category) => (
-                      <div key={category.title} className="border border-border bg-card p-4">
+                    {toolCategories.map((category, idx) => (
+                      <motion.div
+                        key={category.title}
+                        initial={{ opacity: 0, y: 18 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.2 }}
+                        transition={{ duration: 0.45, delay: idx * 0.08, ease: easeOutExpo }}
+                        whileHover={{ y: -3 }}
+                        className="border border-border bg-card p-4 transition-colors hover:border-foreground/30"
+                      >
                         <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground">
                           {category.index} · {category.title}
                         </p>
@@ -1021,7 +1128,7 @@ export function PersonalPortfolio() {
                             </span>
                           ))}
                         </div>
-                      </div>
+                      </motion.div>
                     ))}
                   </div>
                 </div>
@@ -1076,19 +1183,22 @@ export function PersonalPortfolio() {
                     </p>
                   </div>
 
-                  <button
+                  <motion.button
+                    whileHover={{ y: -1 }}
+                    whileTap={{ scale: 0.98 }}
                     type="button"
                     onClick={() => setMessageOpen(true)}
                     className="inline-flex shrink-0 items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
                   >
                     Write a message
-                  </button>
+                  </motion.button>
                 </div>
               </div>
             </div>
           </section>
-        </main>
+        </motion.main>
       )}
+      </AnimatePresence>
 
       {/* Footer */}
       <footer className="no-print py-12">
@@ -1138,12 +1248,21 @@ export function PersonalPortfolio() {
       </footer>
 
       {/* Case Note Modal */}
+      <AnimatePresence>
       {activeCase && (
-        <div
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
           onClick={() => setActiveCaseId(null)}
         >
-          <div
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: 8 }}
+            transition={{ duration: 0.25, ease: easeOutExpo }}
             className="max-h-[90vh] w-full max-w-3xl overflow-y-auto border border-border bg-card p-6 text-foreground shadow-xl sm:p-10"
             onClick={(e) => e.stopPropagation()}
           >
@@ -1254,17 +1373,27 @@ export function PersonalPortfolio() {
                 <p className="mt-1.5 text-secondary-ink">{activeCase.differently}</p>
               </div>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* Offer Letter Modal */}
+      <AnimatePresence>
       {activeOffer && (
-        <div
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
           onClick={() => setActiveOfferId(null)}
         >
-          <div
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: 8 }}
+            transition={{ duration: 0.25, ease: easeOutExpo }}
             className="max-h-[92vh] w-full max-w-2xl overflow-y-auto border border-border bg-card p-5 text-foreground shadow-xl sm:p-6"
             onClick={(e) => e.stopPropagation()}
           >
@@ -1301,17 +1430,27 @@ export function PersonalPortfolio() {
                 className="max-h-[72vh] w-auto object-contain"
               />
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* Write a Message Modal */}
+      <AnimatePresence>
       {messageOpen && (
-        <div
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
           onClick={() => setMessageOpen(false)}
         >
-          <div
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: 8 }}
+            transition={{ duration: 0.25, ease: easeOutExpo }}
             className="w-full max-w-lg border border-border bg-card p-6 text-foreground shadow-xl sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
@@ -1385,17 +1524,27 @@ export function PersonalPortfolio() {
                 Send message
               </button>
             </form>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* Privacy Modal */}
+      <AnimatePresence>
       {privacyOpen && (
-        <div
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
           onClick={() => setPrivacyOpen(false)}
         >
-          <div
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: 8 }}
+            transition={{ duration: 0.25, ease: easeOutExpo }}
             className="w-full max-w-lg border border-border bg-card p-6 text-foreground shadow-xl sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
@@ -1424,9 +1573,11 @@ export function PersonalPortfolio() {
                 <p>You can email omrajput8079@gmail.com at any time to request correction or deletion of correspondence.</p>
               </div>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </div>
+    </MotionConfig>
   )
 }
