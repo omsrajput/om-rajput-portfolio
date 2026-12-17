@@ -259,6 +259,119 @@ function getGandhinagarTime(): string {
   }
 }
 
+function CaseNoteDiagram({ id, compact = false }: { id: CaseStudyId; compact?: boolean }) {
+  if (id === 'rozka') {
+    return (
+      <div
+        aria-hidden="true"
+        className={`flex aspect-[4/3] w-full flex-col justify-between overflow-hidden bg-background ${
+          compact ? 'p-4 sm:p-5' : 'border border-border p-5 sm:p-6'
+        }`}
+      >
+        <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">
+          <span>01 · Rozka Launch Flow</span>
+          <span className="rounded-sm border border-border bg-card px-1.5 py-0.5 text-[9px] text-foreground">
+            FMCG
+          </span>
+        </div>
+
+        <div className="my-auto space-y-2.5">
+          <div className="grid grid-cols-2 gap-2">
+            <div className="border border-border bg-card p-2.5 transition-colors group-hover:border-foreground/30">
+              <p className="font-mono text-[9px] uppercase tracking-[0.05em] text-muted-foreground">Identity</p>
+              <p className="mt-0.5 text-xs font-semibold text-foreground">“Your Daily Crunch”</p>
+            </div>
+            <div className="border border-border bg-card p-2.5 transition-colors group-hover:border-foreground/30">
+              <p className="font-mono text-[9px] uppercase tracking-[0.05em] text-muted-foreground">Product SKUs</p>
+              <p className="mt-0.5 text-xs font-semibold text-foreground">Chia &amp; Pumpkin Seeds</p>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-center font-mono text-[10px] text-muted-foreground">
+            <span className="h-px flex-1 bg-border" />
+            <span className="px-2">Marketplace Onboarding</span>
+            <span className="h-px flex-1 bg-border" />
+          </div>
+
+          <div className="grid grid-cols-3 gap-2">
+            {['Amazon', 'Flipkart', 'Blinkit'].map((channel) => (
+              <div
+                key={channel}
+                className="border border-border bg-card px-2 py-2 text-center font-mono text-[10px] font-medium text-foreground transition-colors group-hover:border-foreground/30"
+              >
+                {channel}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between border-t border-border pt-2.5 font-mono text-[10px] text-muted-foreground">
+          <span>Odoo Inventory</span>
+          <span>Canva · Buffer · Notion</span>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div
+      aria-hidden="true"
+      className={`flex aspect-[4/3] w-full flex-col justify-between overflow-hidden bg-background ${
+        compact ? 'p-4 sm:p-5' : 'border border-border p-5 sm:p-6'
+      }`}
+    >
+      <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">
+        <span>02 · VibeDev Roadmap</span>
+        <span className="rounded-sm border border-border bg-card px-1.5 py-0.5 text-[9px] text-foreground">
+          AI Builder
+        </span>
+      </div>
+
+      <div className="my-auto space-y-3">
+        <div className="flex items-center justify-between gap-1.5 border border-border bg-card px-3 py-2 font-mono text-[10px] text-foreground">
+          <span>Prompt</span>
+          <ArrowRight className="h-3 w-3 text-muted-foreground" />
+          <span>Preview</span>
+          <ArrowRight className="h-3 w-3 text-muted-foreground" />
+          <span className="font-semibold">Ship</span>
+        </div>
+
+        <div className="grid grid-cols-3 gap-2">
+          {[
+            { horizon: 'Now', title: 'User Journeys', active: true },
+            { horizon: 'Next', title: 'Feature Scope', active: false },
+            { horizon: 'Later', title: 'GTM Launch', active: false },
+          ].map((col) => (
+            <div
+              key={col.horizon}
+              className={`border p-2.5 transition-colors ${
+                col.active
+                  ? 'border-foreground/50 bg-card'
+                  : 'border-border bg-card/70 group-hover:border-foreground/30'
+              }`}
+            >
+              <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.05em] text-muted-foreground">
+                <span>{col.horizon}</span>
+                {col.active && <span className="h-1.5 w-1.5 rounded-full bg-status-open" />}
+              </div>
+              <p className="mt-1.5 text-[11px] font-semibold leading-snug text-foreground">{col.title}</p>
+              <div className="mt-2 space-y-1">
+                <span className="block h-1 w-full bg-border" />
+                <span className="block h-1 w-2/3 bg-border" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between border-t border-border pt-2.5 font-mono text-[10px] text-muted-foreground">
+        <span>Competitor Research</span>
+        <span>Engineering Alignment</span>
+      </div>
+    </div>
+  )
+}
+
 function CvSheetContent({ compact = false }: { compact?: boolean }) {
   return (
     <div className={compact ? 'space-y-4 text-[10px] leading-[1.45] sm:text-[11px]' : 'space-y-6 text-[13px] leading-[1.5]'}>
@@ -391,6 +504,7 @@ export function PersonalPortfolio() {
   const [messageOpen, setMessageOpen] = useState(false)
   const [privacyOpen, setPrivacyOpen] = useState(false)
   const [emailCopied, setEmailCopied] = useState(false)
+  const [linkCopied, setLinkCopied] = useState(false)
   const [msgName, setMsgName] = useState('')
   const [msgEmail, setMsgEmail] = useState('')
   const [msgCompany, setMsgCompany] = useState('')
@@ -474,12 +588,50 @@ export function PersonalPortfolio() {
   }, [view])
 
   useEffect(() => {
+    const syncFromHash = () => {
+      const hash = window.location.hash.replace(/^#/, '')
+      if (hash === 'cv') {
+        setView('cv')
+        setActiveCaseId(null)
+        return
+      }
+      if (hash === 'work/rozka') {
+        setView('home')
+        setActiveCaseId('rozka')
+        return
+      }
+      if (hash === 'work/vibedev') {
+        setView('home')
+        setActiveCaseId('vibedev')
+        return
+      }
+      setView('home')
+      setActiveCaseId(null)
+      if (hash) {
+        window.setTimeout(() => {
+          const target = document.getElementById(hash)
+          if (target) target.scrollIntoView({ behavior: 'smooth' })
+        }, 60)
+      }
+    }
+
+    syncFromHash()
+    window.addEventListener('hashchange', syncFromHash)
+    return () => window.removeEventListener('hashchange', syncFromHash)
+  }, [])
+
+  useEffect(() => {
     const hasOverlay = Boolean(activeCase || activeOffer || messageOpen || privacyOpen)
     if (!hasOverlay) return
     const previousOverflow = document.body.style.overflow
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setActiveCaseId(null)
+        if (activeCase) {
+          setActiveCaseId(null)
+          if (window.location.hash.startsWith('#work/')) {
+            window.history.replaceState(null, '', '#work')
+          }
+        }
         setActiveOfferId(null)
         setMessageOpen(false)
         setPrivacyOpen(false)
@@ -494,15 +646,56 @@ export function PersonalPortfolio() {
   }, [activeCase, activeOffer, messageOpen, privacyOpen])
 
   const openCvView = () => {
+    setActiveCaseId(null)
     setView('cv')
     setMobileMenuOpen(false)
+    if (window.location.hash !== '#cv') {
+      window.history.pushState(null, '', '#cv')
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  const openCaseNote = (id: CaseStudyId) => {
+    setView('home')
+    setActiveCaseId(id)
+    const nextHash = `#work/${id}`
+    if (window.location.hash !== nextHash) {
+      window.history.pushState(null, '', nextHash)
+    }
+  }
+
+  const closeCaseNote = () => {
+    setActiveCaseId(null)
+    if (window.location.hash.startsWith('#work/')) {
+      window.history.replaceState(null, '', '#work')
+    }
+  }
+
+  const copyShareLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href)
+      setLinkCopied(true)
+      window.setTimeout(() => setLinkCopied(false), 1800)
+    } catch {
+      // Clipboard API unavailable
+    }
+  }
+
   const navigateHomeSection = (hash: string) => {
+    setActiveCaseId(null)
     setView('home')
     setMobileMenuOpen(false)
+    const nextHash = hash === 'top' ? '' : `#${hash}`
+    if (nextHash) {
+      window.history.pushState(null, '', nextHash)
+    } else if (window.location.hash) {
+      window.history.pushState(null, '', window.location.pathname + window.location.search)
+    }
     window.setTimeout(() => {
+      if (hash === 'top') {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+        return
+      }
       const target = document.getElementById(hash)
       if (target) target.scrollIntoView({ behavior: 'smooth' })
     }, 40)
@@ -676,6 +869,14 @@ export function PersonalPortfolio() {
                   <Download className="h-4 w-4" />
                   Download original PDF
                 </a>
+                <button
+                  type="button"
+                  onClick={copyShareLink}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
+                >
+                  {linkCopied ? <Check className="h-4 w-4 text-status-open" /> : <Copy className="h-4 w-4" />}
+                  {linkCopied ? 'Copied CV link' : 'Copy link'}
+                </button>
                 <button
                   type="button"
                   onClick={() => navigateHomeSection('top')}
@@ -904,21 +1105,28 @@ export function PersonalPortfolio() {
                         transition={{ duration: 0.45, delay: idx * 0.08, ease: easeOutExpo }}
                         whileHover={{ y: -4 }}
                         whileTap={{ scale: 0.99 }}
-                        onClick={() => setActiveCaseId(note.id)}
-                        className="group flex flex-col justify-between border border-border bg-card p-6 text-left transition-colors hover:border-foreground/40"
+                        onClick={() => openCaseNote(note.id)}
+                        className="group flex flex-col justify-between overflow-hidden border border-border bg-card text-left transition-colors hover:border-foreground/40"
                       >
-                        <div>
-                          <p className="font-mono text-xs text-muted-foreground">
-                            {note.year} · {note.organisation}
-                          </p>
-                          <h3 className="mt-3 font-display text-xl font-semibold leading-[1.3] tracking-[-0.01em] text-foreground group-hover:underline group-hover:underline-offset-4">
-                            {note.title}
-                          </h3>
-                          <p className="mt-2.5 text-sm leading-relaxed text-secondary-ink">
-                            {note.summary}
-                          </p>
+                        <div className="w-full">
+                          <div className="overflow-hidden">
+                            <div className="transition-transform duration-500 group-hover:scale-[1.02]">
+                              <CaseNoteDiagram id={note.id} compact />
+                            </div>
+                          </div>
+                          <div className="p-6 pb-4">
+                            <p className="font-mono text-xs text-muted-foreground">
+                              {note.year} · {note.organisation}
+                            </p>
+                            <h3 className="mt-2.5 font-display text-xl font-semibold leading-[1.3] tracking-[-0.01em] text-foreground group-hover:underline group-hover:underline-offset-4">
+                              {note.title}
+                            </h3>
+                            <p className="mt-2 text-sm leading-relaxed text-secondary-ink">
+                              {note.summary}
+                            </p>
+                          </div>
                         </div>
-                        <div className="mt-6 flex items-center justify-between border-t border-border pt-4 font-mono text-xs text-muted-foreground">
+                        <div className="mx-6 mb-6 flex items-center justify-between border-t border-border pt-4 font-mono text-xs text-muted-foreground">
                           <span>{note.role}</span>
                           <span className="inline-flex items-center gap-1 text-foreground">
                             Read case note
@@ -1256,7 +1464,7 @@ export function PersonalPortfolio() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
-          onClick={() => setActiveCaseId(null)}
+          onClick={closeCaseNote}
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.96, y: 12 }}
@@ -1276,17 +1484,29 @@ export function PersonalPortfolio() {
                 </h2>
                 <p className="mt-2 text-base text-secondary-ink">{activeCase.summary}</p>
               </div>
-              <button
-                type="button"
-                onClick={() => setActiveCaseId(null)}
-                aria-label="Close case note"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border hover:bg-secondary"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={copyShareLink}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 font-mono text-xs text-foreground transition-colors hover:bg-secondary"
+                >
+                  {linkCopied ? <Check className="h-3.5 w-3.5 text-status-open" /> : <Copy className="h-3.5 w-3.5" />}
+                  {linkCopied ? 'Copied' : 'Copy link'}
+                </button>
+                <button
+                  type="button"
+                  onClick={closeCaseNote}
+                  aria-label="Close case note"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border hover:bg-secondary"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
             </div>
 
             <div className="mt-6 space-y-6 text-[15px] leading-relaxed">
+              <CaseNoteDiagram id={activeCase.id} />
+
               <div>
                 <h3 className="font-display text-lg font-semibold text-foreground">The problem</h3>
                 <p className="mt-1.5 text-secondary-ink">{activeCase.problem}</p>
@@ -1322,14 +1542,24 @@ export function PersonalPortfolio() {
                       </button>
                     ))}
                   </div>
-                  <p className="mt-3 text-sm text-foreground">{rozkaStages[launchStage].summary}</p>
-                  <div className="mt-2.5 flex flex-wrap gap-2">
-                    {rozkaStages[launchStage].artifacts.map((artifact) => (
-                      <span key={artifact} className="rounded-sm border border-border bg-card px-2 py-0.5 font-mono text-[11px] text-secondary-ink">
-                        {artifact}
-                      </span>
-                    ))}
-                  </div>
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={launchStage}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.2, ease: easeOutExpo }}
+                    >
+                      <p className="mt-3 text-sm text-foreground">{rozkaStages[launchStage].summary}</p>
+                      <div className="mt-2.5 flex flex-wrap gap-2">
+                        {rozkaStages[launchStage].artifacts.map((artifact) => (
+                          <span key={artifact} className="rounded-sm border border-border bg-card px-2 py-0.5 font-mono text-[11px] text-secondary-ink">
+                            {artifact}
+                          </span>
+                        ))}
+                      </div>
+                    </motion.div>
+                  </AnimatePresence>
                 </div>
               )}
 
@@ -1354,12 +1584,22 @@ export function PersonalPortfolio() {
                       </button>
                     ))}
                   </div>
-                  <p className="mt-3 text-sm font-semibold text-foreground">{vibedevRoadmap[roadmapStage].title}</p>
-                  <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-secondary-ink">
-                    {vibedevRoadmap[roadmapStage].points.map((pt) => (
-                      <li key={pt}>{pt}</li>
-                    ))}
-                  </ul>
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={roadmapStage}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.2, ease: easeOutExpo }}
+                    >
+                      <p className="mt-3 text-sm font-semibold text-foreground">{vibedevRoadmap[roadmapStage].title}</p>
+                      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-secondary-ink">
+                        {vibedevRoadmap[roadmapStage].points.map((pt) => (
+                          <li key={pt}>{pt}</li>
+                        ))}
+                      </ul>
+                    </motion.div>
+                  </AnimatePresence>
                 </div>
               )}
 
